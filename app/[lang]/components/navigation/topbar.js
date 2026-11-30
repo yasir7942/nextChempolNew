@@ -9,6 +9,7 @@ import PaddingContainer from '../layout/padding-container';
 import SearchBar from '../layout/search-bar';
 import HomneCategoryMenuWrapper from '../layout/HomeCategoryMenuWrapper';
 import { getDictionary } from '@/libs/getDictionary';
+import { getProductCategoryForHome } from '../../data/loader';
 import LangSwitcher from './lang-switcher';
 import HeaderQuoteButton from '../elements/header-quote-button';
 
@@ -20,6 +21,8 @@ import HeaderQuoteButton from '../elements/header-quote-button';
 const Topbar = async ({ locale }) => {
 
   const dictionary = await getDictionary(locale);
+  // one Strapi read for the desktop menu and the mobile menu (undefined when Strapi could not be read)
+  const categories = await getProductCategoryForHome(locale);
   return (
     <div className='flex flex-col w-full   '>
 
@@ -73,10 +76,10 @@ const Topbar = async ({ locale }) => {
             />
           </Link>
 
-          <HomneCategoryMenuWrapper locale={locale} />
+          <HomneCategoryMenuWrapper locale={locale} categories={categories} />
 
           <div className="flex justify-center md:hidden w-full      py-2 text-black text-4xl">
-            <MobileNavigation locale={locale} />
+            <MobileNavigation locale={locale} navigation={dictionary.navigation} categories={categories} />
           </div>
 
 

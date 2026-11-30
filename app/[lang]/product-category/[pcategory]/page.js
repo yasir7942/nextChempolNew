@@ -245,7 +245,7 @@ const ProductCategory = async props => {
               ))}
 
             </div>
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={null}>
               <PaginationComponent locale={lang} dictionary={dictionary} pageCount={PageCount} totalPage={totalPage} pageSize={pageSize} />
             </Suspense>
           </div>

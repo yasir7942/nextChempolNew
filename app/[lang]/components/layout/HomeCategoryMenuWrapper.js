@@ -5,14 +5,17 @@ import JsonLd from "../elements/json-ld";
 import { buildSiteNavigation, pageUrl } from "@/libs/schema/entity";
 
 
-export default async function HomneCategoryMenuWrapper({ locale }) {
+// `categories`: already loaded by the header (topbar.js), which also gives them to the mobile menu
+export default async function HomneCategoryMenuWrapper({ locale, categories }) {
     const dictionary = await getDictionary(locale);
-    let productCategory = [];
+    let productCategory = categories ?? [];
 
-    try {
-        productCategory = await getProductCategoryForHome(locale);
-    } catch (error) {
-        console.error("Error fetching product categories:", error);
+    if (!categories) {
+        try {
+            productCategory = await getProductCategoryForHome(locale);
+        } catch (error) {
+            console.error("Error fetching product categories:", error);
+        }
     }
 
     // Main menu structured data, same links and order as <MenuList>.

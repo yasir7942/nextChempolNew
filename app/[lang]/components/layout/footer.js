@@ -54,6 +54,8 @@ const Footer = async ({ locale = "en" }) => {
               {dictionary.footer.description}
             </p>
 
+            {/* UAE landing page, same page in every language */}
+            <Link href={`/${locale}/lubricant-additives-manufacturers-in-uae/`} className=" text-gray-300 font-light transition duration-300 ease-in-out hover:underline  hover:text-textBlue"   >{dictionary.footer.uaeAdditives}</Link>
             <Link href={`/${locale}/privacy-policy/`} className=" text-gray-300 font-light transition duration-300 ease-in-out hover:underline  hover:text-textBlue"   >{dictionary.footer.privacyPolicy}</Link>
 
 

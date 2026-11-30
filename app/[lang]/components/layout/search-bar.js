@@ -233,80 +233,83 @@ const SearchBar = ({ locale, dictionary, topBar = false }) => {
         )}
       </form>
 
-      <div
-        className={`${showPanel ? "" : "hidden"} ${topBar
-          ? "absolute start-0 end-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border border-[#CFDCE8] bg-white text-start shadow-lg"
-          : "w-[89%] text-start h-auto absolute top-[67px] z-40 start-5 bg-gray-50 backdrop-blur-md bg-opacity-80 border border-1 border-gray-500 mt-1 p-5"}`}
-      >
-        {productData.length > 0 ? (
-          <ul className={topBar ? "max-h-[min(60vh,28rem)] overflow-y-auto" : "flex flex-col space-y-2 max-h-[60vh] overflow-y-auto"}>
-            {productData.map((product, index) => {
-              const productImage =
-                product?.productImage?.formats?.thumbnail?.url ||
-                product?.productImage?.url ||
-                "";
-              const productTitle = product?.title || "";
-              const categoryTitle = product?.product_categories?.[0]?.title || "";
-              const isActive = index === activeIndex;
+      {/* only rendered while open, so "No products found" is not in the page HTML of every page */}
+      {showPanel && (
+        <div
+          className={topBar
+            ? "absolute start-0 end-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border border-[#CFDCE8] bg-white text-start shadow-lg"
+            : "w-[89%] text-start h-auto absolute top-[67px] z-40 start-5 bg-gray-50 backdrop-blur-md bg-opacity-80 border border-1 border-gray-500 mt-1 p-5"}
+        >
+          {productData.length > 0 ? (
+            <ul className={topBar ? "max-h-[min(60vh,28rem)] overflow-y-auto" : "flex flex-col space-y-2 max-h-[60vh] overflow-y-auto"}>
+              {productData.map((product, index) => {
+                const productImage =
+                  product?.productImage?.formats?.thumbnail?.url ||
+                  product?.productImage?.url ||
+                  "";
+                const productTitle = product?.title || "";
+                const categoryTitle = product?.product_categories?.[0]?.title || "";
+                const isActive = index === activeIndex;
 
-              return (
-                <li key={product.documentId || product.id} className={topBar ? "border-b border-[#E3ECF4] last:border-b-0" : "flex flex-col space-y-3"}>
-                  <Link
-                    href={productUrl(product)}
-                    onClick={closeResults}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    className={topBar
-                      ? `flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-[#0F2A4A] ${isActive ? "bg-[#EAF3FB]" : "hover:bg-[#EAF3FB]"}`
-                      : `flex justify-start gap-5 items-center ps-1 py-1 ${isActive ? "bg-slate-200" : ""}`}
-                  >
-                    {productImage ? (
-                      <Image
-                        src={getImageUrl(productImage)}
-                        className={topBar ? "h-10 w-10 shrink-0 object-contain" : "items-center w-9 shrink-0"}
-                        width={100}
-                        height={100}
-                        alt={product?.productImage?.alternativeText || productTitle}
-                      />
-                    ) : (
-                      <div className="w-9 h-9 shrink-0 bg-gray-200 border border-gray-300"></div>
+                return (
+                  <li key={product.documentId || product.id} className={topBar ? "border-b border-[#E3ECF4] last:border-b-0" : "flex flex-col space-y-3"}>
+                    <Link
+                      href={productUrl(product)}
+                      onClick={closeResults}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      className={topBar
+                        ? `flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-[#0F2A4A] ${isActive ? "bg-[#EAF3FB]" : "hover:bg-[#EAF3FB]"}`
+                        : `flex justify-start gap-5 items-center ps-1 py-1 ${isActive ? "bg-slate-200" : ""}`}
+                    >
+                      {productImage ? (
+                        <Image
+                          src={getImageUrl(productImage)}
+                          className={topBar ? "h-10 w-10 shrink-0 object-contain" : "items-center w-9 shrink-0"}
+                          width={100}
+                          height={100}
+                          alt={product?.productImage?.alternativeText || productTitle}
+                        />
+                      ) : (
+                        <div className="w-9 h-9 shrink-0 bg-gray-200 border border-gray-300"></div>
+                      )}
+
+                      {topBar ? (
+                        <div className="min-w-0">
+                          <div className="break-words text-sm font-medium leading-snug">{productTitle}</div>
+                          {categoryTitle && <div className="break-words text-xs text-slate-500">{categoryTitle}</div>}
+                        </div>
+                      ) : (
+                        <div className="font-normal text-sm text-black tracking-widest">
+                          {categoryTitle ? `${categoryTitle}: ` : ""}
+                          {productTitle}
+                        </div>
+                      )}
+                    </Link>
+
+                    {!topBar && index !== productData.length - 1 && (
+                      <div className="w-full h-[1px] border border-b border-gray-400"></div>
                     )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={topBar ? "px-4 py-3 text-sm text-slate-600" : "text-sm text-gray-700"}>{dictionary.topbar.noResults}</p>
+          )}
 
-                    {topBar ? (
-                      <div className="min-w-0">
-                        <div className="break-words text-sm font-medium leading-snug">{productTitle}</div>
-                        {categoryTitle && <div className="break-words text-xs text-slate-500">{categoryTitle}</div>}
-                      </div>
-                    ) : (
-                      <div className="font-normal text-sm text-black tracking-widest">
-                        {categoryTitle ? `${categoryTitle}: ` : ""}
-                        {productTitle}
-                      </div>
-                    )}
-                  </Link>
-
-                  {!topBar && index !== productData.length - 1 && (
-                    <div className="w-full h-[1px] border border-b border-gray-400"></div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className={topBar ? "px-4 py-3 text-sm text-slate-600" : "text-sm text-gray-700"}>{dictionary.topbar.noResults}</p>
-        )}
-
-        {productData.length > 0 && (
-          <Link
-            href={searchPageUrl(searchedQuery)}
-            onClick={closeResults}
-            className={topBar
-              ? "block w-full border-t border-[#E3ECF4] bg-[#F1F6FA] px-4 py-3 text-center text-sm font-medium text-textBlue hover:bg-[#EAF3FB] first-letter:uppercase"
-              : "w-full block h-auto mt-5 py-1 text-base bg-slate-200 font-normal tracking-wider text-center text-black first-letter:uppercase"}
-          >
-            {dictionary.topbar.viewMoreSearch}
-          </Link>
-        )}
-      </div>
+          {productData.length > 0 && (
+            <Link
+              href={searchPageUrl(searchedQuery)}
+              onClick={closeResults}
+              className={topBar
+                ? "block w-full border-t border-[#E3ECF4] bg-[#F1F6FA] px-4 py-3 text-center text-sm font-medium text-textBlue hover:bg-[#EAF3FB] first-letter:uppercase"
+                : "w-full block h-auto mt-5 py-1 text-base bg-slate-200 font-normal tracking-wider text-center text-black first-letter:uppercase"}
+            >
+              {dictionary.topbar.viewMoreSearch}
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -3,10 +3,11 @@ import { join } from "path";
 import fs from "fs";
 import path from "path";
 import { NextResponse, after } from "next/server";
+import { revalidatePath } from "next/cache";
 import { flattenAttributes } from "@/libs/data-utils";
 import { syncRedirects } from "@/libs/redirects/sync";
 import { revalidateBoth, revalidateLocales, revalidateProductSearch, revalidateSite, revalidateVideoPages } from "@/libs/revalidate-pages";
-import { revalidateWholeSite } from "@/libs/revalidate-site";
+import { revalidateSitemaps, revalidateWholeSite } from "@/libs/revalidate-site";
 
 const STRAPI_API_URL = process.env.NEXT_PUBLIC_ADMIN_BASE_URL + ""; // direct strapi api call
 const VALID_TOKEN = process.env.ADMIN_TOKEN;
@@ -166,9 +167,14 @@ async function revalidate(req, model, slug) {
             revalidateLocales(""); // for homepage
             revalidateLocales("blog");
             if (slug) revalidateLocales(`blog/${slug}`);
+            // every blog post shows the latest posts; every category page shows its posts, topped up with the latest
+            revalidatePath("/[lang]/blog/[slug]", "page");
+            revalidatePath("/[lang]/product-category/[pcategory]", "page");
+            revalidateSitemaps(); // a post added or removed changes the sitemaps
         }
         else if (model == 'product') {
             revalidateProductSearch(); // search bar and search page
+            revalidateSitemaps(); // a product added or removed changes the sitemaps
             for (const loc of locales) {
                 if (slug) revalidateBoth(`/${loc}/product/${slug}/`);
                 let categorySlug = slug ? await getProductCategoryBySlug(loc, slug) : null;

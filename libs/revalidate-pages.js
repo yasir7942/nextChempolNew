@@ -36,5 +36,5 @@ export function revalidateVideoPages() {
     revalidateBoth("/");
     revalidateLocales("");
     revalidateLocales("videos");
-    for (const loc of i18n.locales) revalidatePath(`/${loc}/sitemap.xml`);
+    for (const loc of i18n.locales) revalidateBoth(`/${loc}/sitemap.xml`);
 }
