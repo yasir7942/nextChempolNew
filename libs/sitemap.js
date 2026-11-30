@@ -36,19 +36,26 @@ function lastModified(value) {
 /*
   Every language version of every page (en, ar, es), or only one language's
   pages when `onlyLocale` is given.
+  Each language's products, posts and categories come from Strapi in that
+  language only (published, products with a category), so a missing, draft,
+  unpublished or deleted translation has no URL: English content is never
+  assumed to exist in Arabic or Spanish.
   Each URL lists its other language versions as hreflang alternates, plus
-  x-default → the English page. Alternates only include languages where the
-  page actually exists, so no alternate points to a 404.
+  x-default → the English page when there is one. Language versions are
+  matched by Strapi documentId (a translation may have its own slug), and
+  alternates only include languages where the page exists, so none is a 404.
 */
 export async function buildSitemap(onlyLocale) {
   const baseURL = getSiteUrl();
   const locales = i18n.locales;
-  const pages = new Map(); // path without locale → { meta, locales: Map(locale → lastModified) }
+  // page key (documentId for Strapi content, the path for static pages) → { meta, locales: Map(locale → { path, modified }) }
+  const pages = new Map();
 
-  const add = (path, locale, meta, modified) => {
-    if (!pages.has(path)) pages.set(path, { meta, locales: new Map() });
-    pages.get(path).locales.set(locale, modified);
+  const add = (path, locale, meta, modified, key = path) => {
+    if (!pages.has(key)) pages.set(key, { meta, locales: new Map() });
+    pages.get(key).locales.set(locale, { path, modified });
   };
+  const strapiKey = (type, item) => (item.documentId ? `${type}:${item.documentId}` : undefined);
 
   // /videos/ pages (?page=N) and the videos each one shows, same order as the page
   const videoPages = await getVideoPages();
@@ -67,29 +74,32 @@ export async function buildSitemap(onlyLocale) {
     ]);
 
     catRes?.data?.forEach((category) =>
-      add(`product-category/${category.slug}/`, lang, { priority: 0.9, changeFrequency: "weekly" }, lastModified(category.updatedAt))
+      add(`product-category/${category.slug}/`, lang, { priority: 0.9, changeFrequency: "weekly" }, lastModified(category.updatedAt), strapiKey("category", category))
     );
 
     prodRes?.data?.forEach((product) =>
-      add(`product/${product.slug}/`, lang, { priority: 0.7, changeFrequency: "weekly" }, lastModified(product.updatedAt))
+      add(`product/${product.slug}/`, lang, { priority: 0.7, changeFrequency: "weekly" }, lastModified(product.updatedAt), strapiKey("product", product))
     );
 
     blogRes?.data?.forEach((post) =>
-      add(`blog/${post.slug}/`, lang, { priority: 0.5, changeFrequency: "weekly" }, lastModified(post.updatedAt))
+      add(`blog/${post.slug}/`, lang, { priority: 0.5, changeFrequency: "weekly" }, lastModified(post.updatedAt), strapiKey("post", post))
     );
   }
 
   const links = [];
+  const listed = new Set(); // a URL is listed once, even if Strapi ever returned it twice
 
-  for (const [path, { meta, locales: available }] of pages) {
-    const url = (locale) => `${baseURL}/${locale}/${path}`;
+  for (const { meta, locales: available } of pages.values()) {
+    const url = (locale) => `${baseURL}/${locale}/${available.get(locale).path}`;
 
     const languages = Object.fromEntries([...available.keys()].map((locale) => [locale, url(locale)]));
 
     if (available.has(i18n.defaultLocale)) languages["x-default"] = url(i18n.defaultLocale);
 
-    for (const [locale, modified] of available) {
+    for (const [locale, { path, modified }] of available) {
       if (onlyLocale && locale !== onlyLocale) continue;
+      if (listed.has(url(locale))) continue;
+      listed.add(url(locale));
 
       const videos = locale === VIDEO_LOCALE ? videoPages.find((videoPage) => videoPage.path === path)?.videos : null;
 

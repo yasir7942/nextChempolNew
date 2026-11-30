@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 
 const InquiryDialog = dynamic(() => import("./inquiry-dialog"), { ssr: false });
 
-const HeaderQuoteButton = ({ locale, dictionary, label }) => {
+const HeaderQuoteButton = ({ locale, label }) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -21,7 +21,7 @@ const HeaderQuoteButton = ({ locale, dictionary, label }) => {
         {label}
       </button>
 
-      {open && <InquiryDialog type="quote" locale={locale} dictionary={dictionary} onClose={() => setOpen(false)} />}
+      {open && <InquiryDialog type="quote" locale={locale} onClose={() => setOpen(false)} />}
     </>
   );
 };

@@ -11,8 +11,11 @@ import {
   SheetTrigger,
   SheetDescription
 } from "@/components/ui/sheet";
+import { getDictionary } from "@/libs/getDictionary";
 
-const ProductCategoryMenu = ({ locale, dictionary, menuData }) => {
+const ProductCategoryMenu = ({ locale, menuData }) => {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
   const [openSheet, setOpenSheet] = useState(false);
 
   return (

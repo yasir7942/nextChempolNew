@@ -524,6 +524,34 @@ export async function getAllPostSlug(lang = 'en') {
 }
 
 
+/*
+  The published language versions of one Strapi document (a product, post or product category):
+  { en: "slug", es: "slug" }. Only languages whose page exists: published, and for a product with a
+  category (the product page is a 404 without one). Drafts, unpublished and deleted translations
+  are not returned. null when Strapi could not be read.
+*/
+export async function getPublishedTranslations(collection, documentId) {
+  if (!documentId) return null;
+
+  const query = qs.stringify({
+    locale: '*',
+    fields: ['slug', 'locale'],
+    filters: {
+      documentId: { $eq: documentId },
+      ...(collection === 'products' ? { product_categories: { id: { $notNull: true } } } : {}),
+    },
+    pagination: { pageSize: 10 },
+  }, { encodeValuesOnly: true });
+
+  const response = await fetchData(collection, query);
+  if (!Array.isArray(response?.data)) return null;
+
+  return Object.fromEntries(
+    response.data.filter((item) => item?.slug && item?.locale).map((item) => [item.locale, item.slug])
+  );
+}
+
+
 export async function geAllProductCategorySlug() {
 
   const blogBlockQuery = qs.stringify({

@@ -5,11 +5,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { getDictionary } from "@/libs/getDictionary";
 import { MdOutlineRequestQuote } from "react-icons/md";
 
 const InquiryDialog = dynamic(() => import("./inquiry-dialog"), { ssr: false });
 
-const CategoryQuoteCta = ({ locale, dictionary, text }) => {
+const CategoryQuoteCta = ({ locale, text }) => {
+  const dictionary = getDictionary(locale).inquiry;
   const [open, setOpen] = useState(false);
 
   return (
@@ -26,7 +28,7 @@ const CategoryQuoteCta = ({ locale, dictionary, text }) => {
         </button>
       </div>
 
-      {open && <InquiryDialog type="quote" locale={locale} dictionary={dictionary} onClose={() => setOpen(false)} />}
+      {open && <InquiryDialog type="quote" locale={locale} onClose={() => setOpen(false)} />}
     </>
   );
 };

@@ -6,8 +6,11 @@ import { useDebouncedCallback } from "use-debounce";
 import { useState, useRef, useEffect } from "react";
 import { getImageUrl } from "@/libs/helper";
 import { LineWave } from "react-loader-spinner";
+import { getDictionary } from "@/libs/getDictionary";
 
-const SearchBarForPost = ({ locale, dictionary }) => {
+const SearchBarForPost = ({ locale }) => {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
   const [postData, setPostData] = useState([]);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

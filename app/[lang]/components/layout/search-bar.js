@@ -10,12 +10,15 @@ import { useRouter } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import { useState, useRef, useEffect } from "react";
 import { getImageUrl } from "@/libs/helper";
+import { getDictionary } from "@/libs/getDictionary";
 import { LineWave } from "react-loader-spinner";
 import { Search } from "lucide-react";
 
 const MIN_QUERY_LENGTH = 2;
 
-const SearchBar = ({ locale, dictionary, topBar = false }) => {
+// Texts are read here, not passed as props, so the whole dictionary is not copied into every page's HTML
+const SearchBar = ({ locale, topBar = false }) => {
+  const dictionary = getDictionary(locale);
   const router = useRouter();
   const [productData, setProductData] = useState([]);
   const [isSearchVisible, setIsSearchVisible] = useState(false);

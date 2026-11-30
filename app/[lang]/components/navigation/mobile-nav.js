@@ -24,17 +24,16 @@ const cachedGetProductCategoryForHome = cache(getProductCategoryForHome);
 
 /*
   `navigation` (the dictionary's navigation texts) and `categories` come from the header on the server,
-  so "Menu" is in the page HTML and the browser does not ask Strapi. Without them both are loaded
-  in the browser as before.
+  so "Menu" is in the page HTML and the browser does not ask Strapi. Without them the texts come from
+  getDictionary (bundled, available at once, so no "Loading..." state) and the categories are loaded in the browser.
 */
 const MobileNavigation = ({ locale, navigation, categories }) => {
   const [openSheet, setOpenSheet] = useState(false);
   const [loadedCategories, setProductCategory] = useState([]);
   const [error, setError] = useState(null);
-  const [loadedDictionary, setDictionary] = useState(null);
 
   const productCategory = categories ?? loadedCategories;
-  const dictionary = navigation ? { navigation } : loadedDictionary;
+  const dictionary = navigation ? { navigation } : getDictionary(locale);
 
   useEffect(() => {
     if (categories) return;
@@ -51,25 +50,6 @@ const MobileNavigation = ({ locale, navigation, categories }) => {
 
     fetchData();
   }, [locale, categories]);
-
-  // Fetch dictionary data on the client side using useEffect
-  useEffect(() => {
-    if (navigation) return;
-
-    const fetchDictionary = async () => {
-      const dict = await getDictionary(locale);
-      setDictionary(dict);
-    };
-
-    fetchDictionary();
-  }, [locale, navigation]);
-
-
-  // Ensure dictionary is loaded before rendering
-  if (!dictionary) {
-    return <div className="text-xs border-textBlue" > Loading...</div>;
-  }
-
 
 
   return (

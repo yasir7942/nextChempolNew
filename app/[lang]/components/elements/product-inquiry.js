@@ -6,11 +6,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { getDictionary } from "@/libs/getDictionary";
 import { MdOutlineRequestQuote, MdOutlineScience } from "react-icons/md";
 
 const InquiryDialog = dynamic(() => import("./inquiry-dialog"), { ssr: false });
 
-const ProductInquiry = ({ locale, dictionary, product }) => {
+const ProductInquiry = ({ locale, product }) => {
+  const dictionary = getDictionary(locale).inquiry;
   const [openType, setOpenType] = useState(null); // "quote" | "sample" | null
 
   return (
@@ -38,7 +40,6 @@ const ProductInquiry = ({ locale, dictionary, product }) => {
         <InquiryDialog
           type={openType}
           locale={locale}
-          dictionary={dictionary}
           product={product}
           onClose={() => setOpenType(null)}
         />

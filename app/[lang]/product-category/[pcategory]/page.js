@@ -3,7 +3,7 @@ import PaddingContainer from "../../components/layout/padding-container"
 import SearchBar from "../../components/layout/search-bar";
 import TopBanner from "../../components/layout/top-banner"
 import Image from "next/image";
-import { getCategoryPosts, getProductCategory, getProductsByCategory } from "../../data/loader";
+import { getCategoryPosts, getProductCategory, getProductsByCategory, getPublishedTranslations } from "../../data/loader";
 
 import { PaginationComponent } from "../../components/elements/pagination";
 
@@ -95,7 +95,9 @@ export async function generateMetadata(props) {
     imageExt: categoryData.data[0].image?.mime,
   };
 
-  const metaData = await generatePageMetadata({ type: "category", path: "/product-category/", params: metadataParams, lang: lang });
+  // hreflang only to the languages this category is published in
+  const translations = (await getPublishedTranslations("product-categories", categoryData.data[0].documentId)) ?? {};
+  const metaData = await generatePageMetadata({ type: "category", path: "/product-category/", params: metadataParams, lang: lang, translations });
 
   // console.log("-------------------------Product Country--------------------------------");
   //console.log(metaData);
@@ -210,7 +212,7 @@ const ProductCategory = async props => {
           {/*  Content Area   */}
           <div className=" w-full md:w-9/12 lg:w-[78%]  flex flex-col   p-1 md:p-4 pb-3   ">
             {/*   Content area content goes here  */}
-            <SearchBar locale={lang} dictionary={dictionary} dataType="products" />
+            <SearchBar locale={lang} />
 
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-3 md:gap-4 mt-3   ">
@@ -246,7 +248,7 @@ const ProductCategory = async props => {
 
             </div>
             <Suspense fallback={null}>
-              <PaginationComponent locale={lang} dictionary={dictionary} pageCount={PageCount} totalPage={totalPage} pageSize={pageSize} />
+              <PaginationComponent locale={lang} pageCount={PageCount} totalPage={totalPage} pageSize={pageSize} />
             </Suspense>
           </div>
         </div>
@@ -256,7 +258,7 @@ const ProductCategory = async props => {
           {faqs.length > 0 && (
             <>
               <h2 className="text-2xl text-textBlue font-semibold">{dictionary.navigation.faq}</h2>
-              <FAQs dictionary={dictionary} faqList={faqs} />
+              <FAQs dictionary={{ navigation: dictionary.navigation }} faqList={faqs} />
             </>
           )}
 

@@ -1,7 +1,7 @@
 import BodyDataParse from "../../components/elements/data-parse-content";
 import GroupProducts from "../../components/layout/group-products";
 import PaddingContainer from "../../components/layout/padding-container";
-import { getAllProductsSlug, getSingleProduct } from "../../data/loader";
+import { getAllProductsSlug, getPublishedTranslations, getSingleProduct } from "../../data/loader";
 import { getFirstDescriptionText, getImageUrl } from "../../../../libs/helper";
 import { generateMetadata as generatePageMetadata } from "@/libs/metadata";
 import Image from "next/image";
@@ -89,7 +89,9 @@ export async function generateMetadata(props) {
   };
 
 
-  const metaData = await generatePageMetadata({ type: "product", path: "/product/", params: metadataParams, lang: locale, });
+  // hreflang only to the languages this product is published in
+  const translations = (await getPublishedTranslations("products", productData.data[0].documentId)) ?? {};
+  const metaData = await generatePageMetadata({ type: "product", path: "/product/", params: metadataParams, lang: locale, translations });
 
 
 
@@ -236,7 +238,6 @@ const SingleProductPage = async (props) => {
             {/* Get a Quote / Request a Product Sample: popup forms with this product pre-selected */}
             <ProductInquiry
               locale={lang}
-              dictionary={dictionary.inquiry}
               product={{ slug: product.slug, title: product.title }}
             />
           </div>
@@ -466,7 +467,6 @@ const SingleProductPage = async (props) => {
           <div className="order-3 lg:order-none">
             <ProductSupportCard
               locale={lang}
-              dictionary={dictionary.inquiry}
               product={{ slug: product.slug, title: product.title }}
               title={dictionary.productPage.supportTitle}
               buttonLabel={dictionary.productPage.supportButton}
@@ -511,7 +511,6 @@ const SingleProductPage = async (props) => {
       </PaddingContainer >
       <ProductQuoteBanner
         locale={lang}
-        dictionary={dictionary.inquiry}
         product={{ slug: product.slug, title: product.title }}
         title={dictionary.productPage.bannerTitle}
         text={dictionary.productPage.bannerText}

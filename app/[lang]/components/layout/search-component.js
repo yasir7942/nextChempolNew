@@ -2,10 +2,13 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import { useRef } from "react";
+import { getDictionary } from "@/libs/getDictionary";
 
 
 
-export function SearchComponenet({ locale, dictionary }) {
+export function SearchComponenet({ locale }) {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
 
 
   const inputRef = useRef(null);

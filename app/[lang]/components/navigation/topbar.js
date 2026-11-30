@@ -34,7 +34,7 @@ const Topbar = async ({ locale }) => {
 
             {/* search: own full-width row on mobile, about 42% on desktop */}
             <div className="w-full md:w-[42%]">
-              <SearchBar locale={locale} dictionary={dictionary} dataType="products" topBar={true} />
+              <SearchBar locale={locale} topBar={true} />
             </div>
 
             <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-3 md:w-auto md:flex-nowrap md:justify-end md:gap-5">
@@ -48,7 +48,7 @@ const Topbar = async ({ locale }) => {
 
               <div className="flex items-center gap-3 md:gap-4 md:border-s md:border-[#CFDCE8] md:ps-5">
                 <LangSwitcher Locale={locale} />
-                <HeaderQuoteButton locale={locale} dictionary={dictionary.inquiry} label={dictionary.topbar.customerSupport.button.getQuote} />
+                <HeaderQuoteButton locale={locale} label={dictionary.topbar.customerSupport.button.getQuote} />
               </div>
             </div>
 

@@ -5,11 +5,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { getDictionary } from "@/libs/getDictionary";
 import { MdOutlineScience } from "react-icons/md";
 
 const InquiryDialog = dynamic(() => import("./inquiry-dialog"), { ssr: false });
 
-const ProductSupportCard = ({ locale, dictionary, product, title, text, buttonLabel }) => {
+const ProductSupportCard = ({ locale, product, title, text, buttonLabel }) => {
+  const dictionary = getDictionary(locale).inquiry;
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,7 +31,7 @@ const ProductSupportCard = ({ locale, dictionary, product, title, text, buttonLa
         </button>
       </div>
 
-      {open && <InquiryDialog type="support" locale={locale} dictionary={dictionary} product={product} onClose={() => setOpen(false)} />}
+      {open && <InquiryDialog type="support" locale={locale} product={product} onClose={() => setOpen(false)} />}
     </>
   );
 };

@@ -8,6 +8,7 @@ import { flattenAttributes } from "@/libs/data-utils";
 import { syncRedirects } from "@/libs/redirects/sync";
 import { revalidateBoth, revalidateLocales, revalidateProductSearch, revalidateSite, revalidateVideoPages } from "@/libs/revalidate-pages";
 import { revalidateSitemaps, revalidateWholeSite } from "@/libs/revalidate-site";
+import { getPublishedTranslations } from "@/app/[lang]/data/loader";
 
 const STRAPI_API_URL = process.env.NEXT_PUBLIC_ADMIN_BASE_URL + ""; // direct strapi api call
 const VALID_TOKEN = process.env.ADMIN_TOKEN;
@@ -141,7 +142,7 @@ async function getProductCategoryBySlug(locale, slug) {
 
 
 // Function to log requests
-async function revalidate(req, model, slug) {
+async function revalidate(req, model, slug, documentId = "") {
 
     try {
 
@@ -175,8 +176,13 @@ async function revalidate(req, model, slug) {
         else if (model == 'product') {
             revalidateProductSearch(); // search bar and search page
             revalidateSitemaps(); // a product added or removed changes the sitemaps
+            // every language version lists the others as hreflang links, so all of them are refreshed,
+            // also a translation with its own slug
+            const translations = documentId ? await getPublishedTranslations("products", documentId) : null;
             for (const loc of locales) {
-                if (slug) revalidateBoth(`/${loc}/product/${slug}/`);
+                for (const pageSlug of new Set([slug, translations?.[loc]].filter(Boolean))) {
+                    revalidateBoth(`/${loc}/product/${pageSlug}/`);
+                }
                 let categorySlug = slug ? await getProductCategoryBySlug(loc, slug) : null;
                 if (categorySlug) revalidateBoth(`/${loc}/product-category/${categorySlug}/`);
             }
@@ -278,6 +284,7 @@ export async function POST(req) {
         const body = await req.json();
         const model = body?.model || body?.event || "";
         const slug = body?.entry?.slug ?? body?.data?.slug ?? body?.slug ?? "";
+        const documentId = body?.entry?.documentId ?? body?.data?.documentId ?? "";
 
         if (REDIRECT_MODELS.includes(model)) {
             await logRequest(`[${new Date().toISOString()}] Revalidate Auto -  redirects sync (${model}) \n`);
@@ -296,7 +303,7 @@ export async function POST(req) {
         console.log(logMessage);
 
 
-        await revalidate(req, model, slug);
+        await revalidate(req, model, slug, documentId);
 
         // A page was added or removed: redirects pointing to it may become valid or broken
         if (slug && DESTINATION_MODELS.includes(model)) {

@@ -16,8 +16,11 @@ import Image from "next/image";
 import { Rings } from "react-loader-spinner";
 import React from "react";
 import Link from "next/link";
+import { getDictionary } from "@/libs/getDictionary";
 
-function Slider({ locale, diction }) {
+function Slider({ locale }) {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const diction = getDictionary(locale);
 
 
   const plugin = React.useRef(

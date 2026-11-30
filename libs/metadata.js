@@ -1,7 +1,8 @@
 // utils/metadata.js
 import { validateCanonicalSlug } from "@/libs/helper";
+import { i18n } from "@/i18n.config";
 
-export async function generateMetadata({ type, path, params, lang = "en" }) {
+export async function generateMetadata({ type, path, params, lang = "en", translations }) {
 
   // langaue need to add in metadata
 
@@ -31,6 +32,21 @@ export async function generateMetadata({ type, path, params, lang = "en" }) {
   const canonicalLink = process.env.NEXT_PUBLIC_BASE_URL + `/${lang}` + (canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug);
   const finalImageText = imageAlternativeText ? imageAlternativeText : finalSeoTitle;
 
+  /*
+    hreflang links. Static pages exist in every language, so all are listed. Product, blog and category
+    pages pass `translations` ({ locale: slug } of their published language versions, from Strapi):
+    only those languages are listed, so no link points to a missing translation (a 404).
+  */
+  const ownPath = canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug;
+  const languages = {};
+  for (const loc of i18n.locales) {
+    if (translations && loc !== lang && !translations[loc]) continue;
+    const localePath = loc === lang || !translations ? ownPath : path + translations[loc] + "/";
+    languages[loc] = process.env.NEXT_PUBLIC_BASE_URL + `/${loc}` + localePath;
+  }
+  // default for languages the site does not have: the English page, when there is one
+  if (languages.en) languages["x-default"] = languages.en;
+
 
 
 
@@ -45,13 +61,7 @@ export async function generateMetadata({ type, path, params, lang = "en" }) {
     },
     alternates: {
       canonical: canonicalLink,
-      languages: {
-        'en': process.env.NEXT_PUBLIC_BASE_URL + `/en` + (canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug),
-        'ar': process.env.NEXT_PUBLIC_BASE_URL + `/ar` + (canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug),
-        'es': process.env.NEXT_PUBLIC_BASE_URL + `/es` + (canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug),
-        // default for languages the site does not have
-        'x-default': process.env.NEXT_PUBLIC_BASE_URL + `/en` + (canonicalLinks?.trim() ? manualCanonicalSlug : autoCanonicalSlug)
-      },
+      languages,
     },
     openGraph: {
       images: [

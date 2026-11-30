@@ -12,3 +12,5 @@ export default function robots() {
     sitemap: `${getSiteUrl()}/sitemap.xml`,
   };
 }
+
+

@@ -5,6 +5,7 @@ import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/p
 import { Button } from "@/components/ui/button";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { localizeNumber } from "@/libs/helper";
+import { getDictionary } from "@/libs/getDictionary";
 
 
 const PaginationArrow = ({ direction, page, isDisabled }) => {
@@ -31,7 +32,9 @@ const PaginationArrow = ({ direction, page, isDisabled }) => {
   );
 };
 
-export function PaginationComponent({ locale, dictionary, pageCount, totalPage, pageSize = 12 }) {
+export function PaginationComponent({ locale, pageCount, totalPage, pageSize = 12 }) {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get("page")) || 1;

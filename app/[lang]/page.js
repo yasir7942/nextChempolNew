@@ -75,7 +75,7 @@ export default async function Home({ params }) {
     <div className="bg-backgroundColor">
 
 
-      <Slider locale={lang} diction={dictionary} />
+      <Slider locale={lang} />
 
       <SpeakableSchema pageTitle={dictionary.homePage.title} locale={lang} pageUrl={homeData.seo?.canonicalLinks ?? "/"} />
       <SEOSchema schemaList={homeData.seo?.schema} nodes={[buildFaqPage(faqs)]} />

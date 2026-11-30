@@ -6,7 +6,7 @@ const ProductCategoryMenuWrapper = async ({ locale, dictionary }) => {
 
     const response = await geProductCategoryLeftMenu(locale);
 
-    return <ProductCategoryMenu locale={locale} dictionary={dictionary} menuData={response.data} />;
+    return <ProductCategoryMenu locale={locale} menuData={response.data} />;
 };
 
 export default ProductCategoryMenuWrapper;

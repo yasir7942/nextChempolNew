@@ -88,7 +88,7 @@ const Blog = async props => {
             {/*   Content area content goes here  bg-[#2a3c46] */}
             {/* <SearchBar /> */}
 
-            <SearchBarForPost locale={lang} dictionary={dictionary} />
+            <SearchBarForPost locale={lang} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-3   gap-7 mt-6   ">
 
@@ -115,7 +115,7 @@ const Blog = async props => {
             </div>
 
             <Suspense fallback={null}>
-              <PaginationComponent locale={lang} dictionary={dictionary} pageCount={PostCount} totalPage={totalPosts} pageSize={pageSize} />
+              <PaginationComponent locale={lang} pageCount={PostCount} totalPage={totalPosts} pageSize={pageSize} />
             </Suspense>
           </div>
 

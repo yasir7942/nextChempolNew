@@ -66,7 +66,7 @@ const CategoryTable = ({ rows = [], locale = "en", dictionary = {}, categorySlug
         </tbody>
       </table>
 
-      <CategoryQuoteCta locale={locale} dictionary={dictionary.inquiry} text={labels.ctaText} />
+      <CategoryQuoteCta locale={locale} text={labels.ctaText} />
     </div>
   );
 };

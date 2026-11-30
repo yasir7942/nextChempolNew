@@ -92,7 +92,7 @@ const searchPage = async props => {
           {/*  Content Area   */}
           <div className=" w-full md:w-9/12 lg:w-5/6  flex flex-col  p-3 md:p-4 pb-3  relative  ">
             {/*   Content area content goes here  */}
-            <SearchComponenet locale={lang} dictionary={dictionary} />
+            <SearchComponenet locale={lang} />
 
 
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4 mt-3    p-3  ">

@@ -2,7 +2,7 @@ import BodyDataParse from "../../components/elements/data-parse-content";
 import SEOSchema from "../../components/elements/seo-schema";
 import BlogContainer from "../../components/layout/blog-container";
 import PaddingContainer from "../../components/layout/padding-container";
-import { geSinglePost, getAllPostSlug } from "../../data/loader";
+import { geSinglePost, getAllPostSlug, getPublishedTranslations } from "../../data/loader";
 import { buildBlogPosting, buildBreadcrumbList, buildFaqPage, pageUrl } from "@/libs/schema/entity";
 import { getFirstDescriptionText, getImageUrl, validateCanonicalSlug } from "@/libs/helper";
 import { generateMetadata as generatePageMetadata } from "@/libs/metadata";
@@ -47,7 +47,9 @@ export async function generateMetadata(props) {
   };
 
 
-  const metaData = await generatePageMetadata({ type: "blog", path: "/blog/", params: metadataParams, lang: lang });
+  // hreflang only to the languages this post is published in
+  const translations = (await getPublishedTranslations("posts", postData.data[0].documentId)) ?? {};
+  const metaData = await generatePageMetadata({ type: "blog", path: "/blog/", params: metadataParams, lang: lang, translations });
 
 
   return metaData;

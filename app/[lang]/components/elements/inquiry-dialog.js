@@ -12,6 +12,7 @@ import { MdClose, MdCheckCircle } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { trackFormSubmission, trackWhatsappClick } from "@/libs/track";
 import { newSubmissionKey } from "@/libs/submission-key";
+import { getDictionary } from "@/libs/getDictionary";
 
 const MAX_PRODUCTS = 10;
 
@@ -40,7 +41,9 @@ const WHATSAPP_NUMBER = String(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").re
 
 const emptyFields = { fullName: "", company: "", address: "", city: "", postcode: "", country: "", phone: "", email: "", remarks: "" };
 
-const InquiryDialog = ({ type, locale, dictionary: d, product, onClose }) => {
+// Texts are read here, not passed as props, so they are not copied into every page's HTML
+const InquiryDialog = ({ type, locale, product, onClose }) => {
+  const d = getDictionary(locale).inquiry;
   const isQuote = type === "quote";
   const isSupport = type === "support";
   const [products, setProducts] = useState(product?.slug ? [{ slug: product.slug, title: product.title, quantity: "" }] : []);

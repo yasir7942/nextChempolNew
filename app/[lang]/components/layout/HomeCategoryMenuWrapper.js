@@ -39,7 +39,7 @@ export default async function HomneCategoryMenuWrapper({ locale, categories }) {
     return (
         <>
             <JsonLd data={menuSchema} label="main menu schema" />
-            <MenuList locale={locale} dictionary={dictionary} productCategory={productCategory} />
+            <MenuList locale={locale} productCategory={productCategory} />
         </>
     );
 }

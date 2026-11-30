@@ -4,12 +4,14 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { getDictionary } from "@/libs/getDictionary";
 import { MdOutlineRequestQuote, MdOutlineScience } from "react-icons/md";
 import PaddingContainer from "../layout/padding-container";
 
 const InquiryDialog = dynamic(() => import("./inquiry-dialog"), { ssr: false });
 
-const ProductQuoteBanner = ({ locale, dictionary, product, title, text }) => {
+const ProductQuoteBanner = ({ locale, product, title, text }) => {
+  const dictionary = getDictionary(locale).inquiry;
   const [open, setOpen] = useState(false);
 
   return (
@@ -36,7 +38,7 @@ const ProductQuoteBanner = ({ locale, dictionary, product, title, text }) => {
         </PaddingContainer>
       </section>
 
-      {open && <InquiryDialog type="quote" locale={locale} dictionary={dictionary} product={product} onClose={() => setOpen(false)} />}
+      {open && <InquiryDialog type="quote" locale={locale} product={product} onClose={() => setOpen(false)} />}
     </>
   );
 };

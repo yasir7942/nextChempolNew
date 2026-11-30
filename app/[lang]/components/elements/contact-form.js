@@ -5,6 +5,7 @@ import ReCAPTCHA from 'react-google-recaptcha';
 import { MdCheckCircle } from 'react-icons/md';
 import { trackFormSubmission } from '@/libs/track';
 import { newSubmissionKey } from '@/libs/submission-key';
+import { getDictionary } from "@/libs/getDictionary";
 
 // Same limits as app/api/send/route.js
 const MAX_LENGTH = { fullName: 100, phoneNumber: 30, email: 254, country: 100, message: 5000 };
@@ -18,7 +19,9 @@ const ERROR_MESSAGES = {
   url: 'notice',
 };
 
-const ContactForm = ({ locale, dictionary }) => {
+const ContactForm = ({ locale }) => {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');

@@ -212,7 +212,7 @@ const Company = async ({ params }) => {
             </div>
 
             <PaddingContainer>
-                <FAQs dictionary={dictionary} faqList={pageData.faq} heading={pageData.faqText1} text={pageData.faqText2} />
+                <FAQs dictionary={{ navigation: dictionary.navigation }} faqList={pageData.faq} heading={pageData.faqText1} text={pageData.faqText2} />
 
             </PaddingContainer>
 

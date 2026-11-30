@@ -13,8 +13,11 @@ import {
 } from "@/components/ui/navigation-menu";
 
 import siteConfig from "@/config/site";
+import { getDictionary } from "@/libs/getDictionary";
 
-export default function MenuList({ locale, productCategory, dictionary }) {
+export default function MenuList({ locale, productCategory }) {
+  // texts read here, not passed as props, so the dictionary is not copied into the page HTML
+  const dictionary = getDictionary(locale);
   return (
     <NavigationMenu className="hidden md:block z-50" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <NavigationMenuList>
