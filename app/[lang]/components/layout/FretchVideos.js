@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import moment from "moment";
+import { formatLongDate } from "@/libs/format-date";
 import React, { useState, useEffect } from "react";
 import VideoPopup from "../elements/VideoPopup";
 import { getImageUrl } from "@/libs/helper";
@@ -95,7 +95,7 @@ const FretchVideos = ({ limitedVideo = false }) => {
                             </h2>
 
                             <p className="text-sm text-gray-700 font-light">
-                                {moment(video.youtubeFullDate).format("MMMM D, YYYY")}
+                                {formatLongDate(video.youtubeFullDate)}
                             </p>
 
                             <p className="text-lx md:text-sm text-justify text-gray-800">

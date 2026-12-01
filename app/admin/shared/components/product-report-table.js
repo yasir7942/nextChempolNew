@@ -6,18 +6,53 @@ import React, { useEffect, useState } from 'react';
 
 // Products come from the report (one request for the whole page), so this only renders
 const LANGUAGE_NAMES = { ar: "Arabic", es: "Spanish" };
+// Strapi dates are UTC; the team works on UAE time (Asia/Dubai), shown with AM / PM (as on the Submissions page)
+const uaeFormat = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Dubai",
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+});
+export const formatUaeDate = (iso) => {
+    const date = iso ? new Date(iso) : null;
+    return date && !Number.isNaN(date.getTime()) ? uaeFormat.format(date) : "";
+};
+
+// "Updated" cell: date and time in UAE time, or --- when Strapi has no date
+export const UpdatedDate = ({ value }) => {
+    const text = formatUaeDate(value);
+    if (!text) return <div className="text-center text-red-500"> --- </div>;
+    return <span className="whitespace-nowrap text-xs text-gray-700" title="UAE time">{text}</span>;
+};
+
+const SITE_LANGUAGES = [["en", "EN", "English"], ["ar", "AR", "Arabic"], ["es", "ES", "Spanish"]];
+
+// Languages whose product page is not live (product.languages from the report API)
+const missingLanguages = (product) => SITE_LANGUAGES.filter(([code]) => product.languages && !product.languages[code]);
 
 // What a product still needs for a complete page. Each entry: what to add, shown in the Health popup.
 function productHealth(product) {
     const todo = [];
+    // Missing languages first: the product has no page in that language on the site
+    for (const [code, , name] of missingLanguages(product)) {
+        const status = code === "en" ? null : product.translations?.[code];
+        if (code === "en") todo.push("Missing language: English (assign a product category so the English page is live)");
+        else if (!status || status.status === "none") todo.push(`Missing language: ${name} (add and publish the ${name} version)`);
+        else todo.push(`Missing language: ${name} (the ${name} version has no product category, so its page is not live)`);
+    }
     if (!product.hasDescription) todo.push("Add a description");
     if (!(product.faqCount > 0)) todo.push("Add FAQs (question and answer)");
     if (!product.seoTitle) todo.push("Add an SEO title");
     if (!product.seoDescription) todo.push("Add an SEO description");
     for (const [locale, name] of Object.entries(LANGUAGE_NAMES)) {
         const status = product.translations?.[locale];
-        if (!status || status.status === "none") todo.push(`Add the ${name} translation`);
-        else if (status.status === "incomplete") todo.push(`Complete the ${name} translation (missing: ${status.missing.join(", ")})`);
+        // a missing translation is already listed above as a missing language
+        if (!status || status.status === "none") {
+            if (!product.languages) todo.push(`Add the ${name} translation`);
+        } else if (status.status === "incomplete") todo.push(`Complete the ${name} translation (missing: ${status.missing.join(", ")})`);
     }
     if (!product.TDSFile?.url) todo.push("Upload the TDS file");
     if (!product.MSDSFile?.url) todo.push("Upload the MSDS file");
@@ -70,6 +105,29 @@ const HealthStatus = ({ product }) => {
                 </div>
             )}
         </>
+    );
+};
+
+// Languages the product's page is live in: "EN AR ES" in green when all three are live;
+// a missing language is shown in red, crossed out
+const LanguagesStatus = ({ product }) => {
+    if (!product.languages) return <div className="text-center text-red-500"> --- </div>;
+    const missing = missingLanguages(product);
+
+    return (
+        <span
+            className="inline-flex items-center gap-1 whitespace-nowrap"
+            title={missing.length ? `Missing: ${missing.map(([, , name]) => name).join(", ")}` : "Live in English, Arabic and Spanish"}
+        >
+            {SITE_LANGUAGES.map(([code, label, name]) =>
+                product.languages[code] ? (
+                    <span key={code} aria-label={`${name}: live`} className="rounded bg-green-100 px-1 text-[11px] font-bold text-green-800">{label}</span>
+                ) : (
+                    <span key={code} aria-label={`${name}: missing`} className="rounded bg-red-600 px-1 text-[11px] font-bold text-white line-through">{label}</span>
+                )
+            )}
+            {missing.length === 0 && <span aria-hidden="true" className="font-bold text-green-600">&#10003;</span>}
+        </span>
     );
 };
 
@@ -167,7 +225,8 @@ const ProductReportTable = ({ Type, products = [], postCount }) => {
                     <th className="border border-gray-300 text-sm">P. Id</th>
                     <th className="border border-gray-300 text-sm">Title</th>
                     <th className="border border-gray-300 text-sm">Slug</th>
- <th className="border border-gray-300 text-sm">ShortDescription</th>
+                    <th className="border border-gray-300 text-sm">Languages</th>
+                    <th className="border border-gray-300 text-sm">ShortDescription</th>
                     <th className="border border-gray-300 text-sm">Block Index</th>
                     <th className="border border-gray-300 text-sm">FAQs</th>
                     <th className="border border-gray-300 text-sm">SEOTitle</th>
@@ -180,6 +239,7 @@ const ProductReportTable = ({ Type, products = [], postCount }) => {
                     <th className="border border-gray-300 text-sm">Image ALT Text</th>
                     <th className="border border-gray-300 text-sm">Posts</th>
                     <th className="border border-gray-300 text-sm">Health</th>
+                    <th className="border border-gray-300 text-sm" title="Last change of the English product, UAE time">Update</th>
                 </tr>
             </thead>
             {Array.isArray(childProducts.products?.data) && childProducts.products.data.length > 0 ? (
@@ -202,6 +262,9 @@ const ProductReportTable = ({ Type, products = [], postCount }) => {
                             </td>
                             <td className="border text-sm font-light border-gray-300 text-center">
                                 <TextPopupButton label="Slug" heading={product.title} text={product.slug} />
+                            </td>
+                            <td className="border text-sm font-light border-gray-300 text-center">
+                                <LanguagesStatus product={product} />
                             </td>
                             <td className="border text-sm font-light border-gray-300 text-center">
                                 {product.hasShortDescription ? <span className="font-medium text-green-700">Yes</span> : <div className="text-center text-red-500"> --- </div>}
@@ -275,13 +338,16 @@ const ProductReportTable = ({ Type, products = [], postCount }) => {
                             <td className="border text-sm font-light border-gray-300 text-center">
                                 <HealthStatus product={product} />
                             </td>
+                            <td className="border text-sm font-light border-gray-300 px-1 text-center">
+                                <UpdatedDate value={product.updatedAt} />
+                            </td>
                         </tr>
                     ))}
                 </tbody>
             ) : (
                 <tbody>
                     <tr>
-                        <td colSpan={16} className="text-center py-4 text-red-500">
+                        <td colSpan={18} className="text-center py-4 text-red-500">
                             No Products Available
                         </td>
                     </tr>

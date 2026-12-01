@@ -103,6 +103,22 @@ const VisibleText = ({ value, highlightSpaces }) => {
     );
 };
 
+// Created / updated dates of a link, in small text. "Updated" only when the link was edited after it was added.
+const RowDates = ({ row }) => {
+    const format = (value) => moment(value).format("DD MMM YYYY, h:mm a");
+    const created = row.createdAt && moment(row.createdAt).isValid() ? row.createdAt : null;
+    const updated = row.updatedAt && moment(row.updatedAt).isValid() ? row.updatedAt : null;
+    const edited = updated && (!created || Math.abs(Date.parse(updated) - Date.parse(created)) > 60 * 1000);
+    if (!created && !updated) return null;
+
+    return (
+        <span className="mt-1 block whitespace-nowrap text-[10px] leading-4 text-gray-400">
+            {created && <span className="block" title={created}>Created {format(created)}</span>}
+            {edited && <span className="block" title={updated}>Updated {format(updated)}</span>}
+        </span>
+    );
+};
+
 const StatCard = ({ label, value, sub, tone = "default", active, onClick }) => {
     const tones = {
         default: "border-gray-200 text-gray-900",
@@ -185,7 +201,12 @@ const RedirectLinkReport = () => {
         setReloadKey((key) => key + 1);
     };
 
-    const rows = useMemo(() => report?.rows || [], [report]);
+    // Newest links first: by the date the link was added in Strapi, then by Strapi ID (newer IDs are higher).
+    // A report synced before createdAt was recorded has no dates yet: it is ordered by ID only.
+    const rows = useMemo(() => {
+        const added = (row) => Date.parse(row.createdAt || "") || 0;
+        return [...(report?.rows || [])].sort((a, b) => added(b) - added(a) || Number(b.id ?? 0) - Number(a.id ?? 0));
+    }, [report]);
     const summary = report?.summary || EMPTY_SUMMARY;
 
     const filteredRows = useMemo(() => {
@@ -550,6 +571,7 @@ const RedirectLinkReport = () => {
                                             <td className="px-4 py-3 tabular-nums text-gray-400">
                                                 {row.index}
                                                 {row.id != null && <span className="block text-[11px]">ID {row.id}</span>}
+                                                <RowDates row={row} />
                                             </td>
                                             <td className={`max-w-xs break-all px-4 py-3 font-mono ${style.text}`}>
                                                 <VisibleText value={row.source} highlightSpaces={sourceSpaces} />

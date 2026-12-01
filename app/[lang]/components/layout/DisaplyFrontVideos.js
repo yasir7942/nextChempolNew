@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import moment from "moment";
+import { formatLongDate } from "@/libs/format-date";
 import { getImageUrl } from "@/libs/helper";
 import VideoPopup from "../elements/VideoPopup";
 import Link from "next/link";
@@ -55,7 +55,7 @@ const DisaplyFrontVideos = ({ VideoData, latestRelasetext, locale = "en" }) => {
                                 {video.title || ""}
                             </h2>
                             <p className="text-sm text-gray-700 font-light">
-                                {moment(video.youtubePublishedAt).format("MMMM D, YYYY")}
+                                {formatLongDate(video.youtubePublishedAt)}
                             </p>
                             <p className="text-sm  text-gray-800">
                                 {video.description

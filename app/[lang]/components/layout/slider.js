@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/carousel";
 import Image from "next/image";
 
-import { Rings } from "react-loader-spinner";
 import React from "react";
 import Link from "next/link";
 import { getDictionary } from "@/libs/getDictionary";
@@ -27,22 +26,7 @@ function Slider({ locale }) {
     Autoplay({ delay: 5000, stopOnInteraction: true })
   );
 
-  // 🔄 Wait until dictionary is loaded
-  // if (!dictionary) return null; // Or you can return a loader here
-
-  if (!diction) return (
-    <div className="w-full flex items-center justify-center mt-10 pb-16 "  >
-      <Rings
-        visible={true}
-        height="160"
-        width="160"
-        ariaLabel="rings-loading"
-        wrapperStyle={{}}
-        wrapperClass=""
-        color="#1976bc"
-      />
-    </div>
-  );
+  // getDictionary always returns texts (English for an unknown locale), so there is no loading state
 
 
   return (

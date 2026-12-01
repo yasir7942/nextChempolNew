@@ -23,6 +23,8 @@ const CharcoalContentBox = ({ BlockData, priority = false }) => {
             width={400}
             height={200}
             priority={priority}
+            // the first card's image is the largest element on mobile (LCP): download it before the scripts
+            fetchPriority={priority ? "high" : undefined}
             sizes="(min-width: 1024px) 448px, 100vw"
             alt={BlockData.title} />
           <Link href={`/${BlockData.url}/`} aria-label={BlockData.title} >

@@ -318,6 +318,8 @@ export function validateRedirects(records = [], options = {}) {
       source: rawSource,
       destination: rawDestination,
       updatedAt: record?.updatedAt || record?.createdAt || null,
+      // when the link was added in Strapi (the admin report lists newest first and shows both dates)
+      createdAt: record?.createdAt || null,
       sourceKey,
       duplicateKey,
       destKey,

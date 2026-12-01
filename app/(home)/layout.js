@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
                 {/* Google Tag Manager (GA4 runs inside it): see google-tag-manager.js */}
                 <GoogleTagManagerNoScript />
                 <GoogleTagManager />
-                {children}
+                <main>{children}</main>
             </body>
         </html>
     );

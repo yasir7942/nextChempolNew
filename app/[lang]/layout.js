@@ -77,7 +77,8 @@ export default async function LangLayout({ children, params }) {
         <div dir={dir}>
           <SiteSchema lang={lang} />
           <Topbar locale={lang} />
-          {children}
+          {/* the page's main content: one main landmark for screen readers (no styling) */}
+          <main>{children}</main>
           <Footer locale={lang} />
         </div>
       </body>

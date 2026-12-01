@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useDebouncedCallback } from "use-debounce";
 import { useState, useRef, useEffect } from "react";
 import { getImageUrl } from "@/libs/helper";
-import { LineWave } from "react-loader-spinner";
+import dynamic from "next/dynamic";
 import { getDictionary } from "@/libs/getDictionary";
+
+// the spinner library (with styled-components) loads only when a search is running, not with every page
+const LineWave = dynamic(() => import("react-loader-spinner").then((m) => m.LineWave), { ssr: false });
 
 const SearchBarForPost = ({ locale }) => {
   // texts read here, not passed as props, so the dictionary is not copied into the page HTML

@@ -11,8 +11,11 @@ import { useDebouncedCallback } from "use-debounce";
 import { useState, useRef, useEffect } from "react";
 import { getImageUrl } from "@/libs/helper";
 import { getDictionary } from "@/libs/getDictionary";
-import { LineWave } from "react-loader-spinner";
+import dynamic from "next/dynamic";
 import { Search } from "lucide-react";
+
+// the spinner library (with styled-components) loads only when a search is running, not with every page
+const LineWave = dynamic(() => import("react-loader-spinner").then((m) => m.LineWave), { ssr: false });
 
 const MIN_QUERY_LENGTH = 2;
 

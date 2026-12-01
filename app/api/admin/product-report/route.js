@@ -26,13 +26,27 @@ const hasText = (node) =>
 // Packing is filled from tdsPacking, the packing text on the product.
 const TRANSLATION_LOCALES = ["ar", "es"];
 
-const product = (item, translations) => ({
+// Is the product's page live in each language? Same rule as the site and the sitemap: that language's
+// version is published and has a product category (without one the page is a 404).
+// `inCategory`: the English product was found in a category (false for the uncategorized list).
+const languages = (item, translations, inCategory) => ({
+    en: item.publishedAt !== null && inCategory,
+    ...Object.fromEntries(
+        TRANSLATION_LOCALES.map((locale) => {
+            const entry = translations[locale].get(item.documentId);
+            return [locale, Boolean(entry && list(entry.product_categories).length > 0)];
+        })
+    ),
+});
+
+const product = (item, translations, inCategory = true) => ({
     id: item.id,
     documentId: item.documentId ?? null,
     title: item.title,
     name: item.name,
     slug: item.slug,
     publishedAt: item.publishedAt,
+    updatedAt: item.updatedAt ?? null, // last change of the English version
     grade: item.grade,
     api: item.api,
     acea: item.acea,
@@ -42,6 +56,7 @@ const product = (item, translations) => ({
     blockIndex: Boolean(item.seo?.preventIndexing),
     seoTitle: String(item.seo?.seoTitle ?? "").trim(),
     seoDescription: String(item.seo?.seoDesctiption ?? "").trim(),
+    languages: languages(item, translations, inCategory),
     translations: Object.fromEntries(
         TRANSLATION_LOCALES.map((locale) => [locale, translationStatus(item, translations[locale].get(item.documentId))])
     ),
@@ -70,7 +85,7 @@ const category = (item, translations, postCounts) => ({
 const onlyIn = (translated, english) =>
     [...translated.values()]
         .filter((entry) => !english.has(entry.documentId))
-        .map((entry) => ({ id: entry.id, documentId: entry.documentId, title: entry.title, slug: entry.slug }));
+        .map((entry) => ({ id: entry.id, documentId: entry.documentId, title: entry.title, slug: entry.slug, updatedAt: entry.updatedAt ?? null }));
 
 export async function GET() {
     if (!(await getAdminUser())) {
@@ -103,7 +118,7 @@ export async function GET() {
             success: true,
             fetchedAt: new Date().toISOString(),
             categories: (categories.data || []).map((entry) => category(entry, translations, postCounts)),
-            uncategorized: uncategorized.map((entry) => product(entry, translations)),
+            uncategorized: uncategorized.map((entry) => product(entry, translations, false)),
             // Products that exist only in Arabic / only in Spanish (no English version)
             translationOnly: {
                 ar: onlyIn(ar, en),

@@ -1,5 +1,4 @@
 import { flattenAttributes } from "@/libs/data-utils";
-import { locale } from "moment";
 import qs from 'qs';
 
 let baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -677,7 +676,8 @@ export async function getProductsByLocaleForReport(locale) {
   for (let page = 1; ; page++) {
     const query = qs.stringify({
       locale,
-      populate: ['seo', 'faq', 'table'],
+      // product_categories (ids only): a product's page in this language is live only when this language's version has a category
+      populate: { seo: true, faq: true, table: true, product_categories: { fields: ['slug'] } },
       pagination: { pageSize: 100, page },
     });
 

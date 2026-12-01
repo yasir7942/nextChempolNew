@@ -18,7 +18,7 @@ import {
     ShieldAlert,
 } from "lucide-react";
 
-import ProductReportTable from "@/app/admin/shared/components/product-report-table";
+import ProductReportTable, { UpdatedDate } from "@/app/admin/shared/components/product-report-table";
 
 const REPORT_ENDPOINT = "/api/admin/product-report/";
 
@@ -365,16 +365,35 @@ const ReadProductReport = () => {
                                                 <th className="border border-gray-300 px-2 py-1 text-center">P. Id</th>
                                                 <th className="border border-gray-300 px-2 py-1">Title</th>
                                                 <th className="border border-gray-300 px-2 py-1">Slug</th>
+                                                <th className="border border-gray-300 px-2 py-1">URL</th>
+                                                <th className="border border-gray-300 px-2 py-1 text-center" title="Last change, UAE time">Update</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {items.map((item) => (
-                                                <tr key={item.documentId || item.id}>
-                                                    <td className="border border-gray-300 px-2 py-1 text-center font-semibold">{item.id}</td>
-                                                    <td className="border border-gray-300 px-2 py-1 font-light" dir={locale === "ar" ? "rtl" : "ltr"}>{item.title}</td>
-                                                    <td className="break-all border border-gray-300 px-2 py-1 font-mono text-xs font-light">{item.slug}</td>
-                                                </tr>
-                                            ))}
+                                            {items.map((item) => {
+                                                // the product's page in this language, without the domain: /es/product/<slug>/
+                                                const url = item.slug ? `/${locale}/product/${item.slug}/` : "";
+
+                                                return (
+                                                    <tr key={item.documentId || item.id}>
+                                                        <td className="border border-gray-300 px-2 py-1 text-center font-semibold">{item.id}</td>
+                                                        <td className="border border-gray-300 px-2 py-1 font-light" dir={locale === "ar" ? "rtl" : "ltr"}>
+                                                            {url ? (
+                                                                <a href={url} target="_blank" rel="nofollow noopener noreferrer" className="underline hover:text-red-700">{item.title}</a>
+                                                            ) : item.title}
+                                                        </td>
+                                                        <td className="break-all border border-gray-300 px-2 py-1 font-mono text-xs font-light">{item.slug}</td>
+                                                        <td className="break-all border border-gray-300 px-2 py-1 font-mono text-xs font-light">
+                                                            {url ? (
+                                                                <a href={url} target="_blank" rel="nofollow noopener noreferrer" className="underline hover:text-red-700">{url}</a>
+                                                            ) : <span className="text-red-500"> --- </span>}
+                                                        </td>
+                                                        <td className="border border-gray-300 px-2 py-1 text-center">
+                                                            <UpdatedDate value={item.updatedAt} />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 </div>
