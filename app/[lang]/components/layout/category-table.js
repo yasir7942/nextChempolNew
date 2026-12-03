@@ -22,6 +22,13 @@ const HEADINGS = {
     ["dosage", "Dosage, wt%"],
     ["viscosityGrades", "Viscosity grades"],
   ],
+  // Heavy duty / HDDEO additive packages (same slug in en, ar and es)
+  "heavy-duty-hddeo": [
+    ["performanceLevelsProductPage", "Performance levels (from the product page)"],
+    ["enginesAndUse", "Engines and use"],
+    ["dosage", "Dosage, wt%"],
+    ["viscosityGrades", "Viscosity grades"],
+  ],
 };
 
 const CategoryTable = ({ rows = [], locale = "en", dictionary = {}, categorySlug = "" }) => {

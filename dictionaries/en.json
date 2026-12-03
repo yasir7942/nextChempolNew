@@ -1,4 +1,7 @@
 {
+    "blogPage": {
+        "metaDescription": "Chempol blog for lubricant blenders: guides to engine oil additive packages, VI improvers, driveline, grease and industrial additives, and base oils."
+    },
     "categoryTable": {
         "product": "Product",
         "chemistry": "Chemistry",
@@ -9,6 +12,8 @@
         "saps": "SAPS",
         "dosage": "Dosage, wt%",
         "viscosityGrades": "Viscosity grades",
+        "performanceLevelsProductPage": "Performance levels (from the product page)",
+        "enginesAndUse": "Engines and use",
         "ctaText": "Not sure which grade fits? Send us your base oil and target grade."
     },
     "inquiry": {

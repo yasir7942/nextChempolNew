@@ -1,4 +1,7 @@
 {
+  "blogPage": {
+    "metaDescription": "Blog de Chempol para mezcladores de lubricantes: guías sobre paquetes de aditivos para aceites de motor, mejoradores del índice de viscosidad, aditivos para transmisiones, grasas y aplicaciones industriales, y aceites base."
+  },
   "categoryTable": {
     "product": "Producto",
     "chemistry": "Química",
@@ -9,6 +12,8 @@
     "saps": "SAPS",
     "dosage": "Dosificación, % en peso",
     "viscosityGrades": "Grados de viscosidad",
+    "performanceLevelsProductPage": "Niveles de desempeño (de la página del producto)",
+    "enginesAndUse": "Motores y uso",
     "ctaText": "¿No está seguro de qué grado le conviene? Envíenos su aceite base y el grado objetivo."
   },
   "inquiry": {

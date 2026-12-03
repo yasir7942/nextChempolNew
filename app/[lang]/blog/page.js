@@ -26,13 +26,16 @@ export async function generateMetadata(props) {
 
 
   const pageData = await cachedGetBlogPage(lang);
+  const dictionary = await getDictionary(lang);
+  // Meta description is fixed in the dictionaries (blogPage.metaDescription); Strapi's seo description is only a fallback
+  const description = dictionary?.blogPage?.metaDescription || pageData.seo?.seoDesctiption;
 
   const metadataParams = {
     pageTitle: pageData.seo?.seoTitle ? pageData.seo?.seoTitle : pageData.title,
     pageSlug: "blog",
-    pageDescription: pageData.seo?.seoDesctiption,
+    pageDescription: description,
     seoTitle: pageData.seo?.seoTitle,
-    seoDescription: pageData.seo?.seoDesctiption,
+    seoDescription: description,
     rebotStatus: pageData.seo?.preventIndexing,
     canonicalLinks: pageData.seo?.canonicalLinks ?? "blog",
     dataPublishedTime: pageData.publishedAt,
