@@ -1,4 +1,5 @@
-import BodyDataParse from "../../components/elements/data-parse-content";
+import DescriptionContent from "../../components/elements/description-content";
+import { htmlToText } from "@/libs/rich-content";
 import SEOSchema from "../../components/elements/seo-schema";
 import BlogContainer from "../../components/layout/blog-container";
 import PaddingContainer from "../../components/layout/padding-container";
@@ -117,7 +118,8 @@ const SingleBlogPage = async props => {
     console.dir(postData, { depth: null });
     console.log("---------------------------End-----single post------------------end-----------------------");
   */
-  const firstDescriptionText = getFirstDescriptionText(postData.data[0].description);
+  // description2 (CKEditor) only when description has no text
+  const firstDescriptionText = getFirstDescriptionText(postData.data[0].description) || htmlToText(postData.data[0].description2).slice(0, 160);
   const seoDesctiption = postData.data[0]?.seo?.seoDesctiption?.trim() ? postData.data[0]?.seo?.seoDesctiption?.trim() : firstDescriptionText;
 
   // Own structured data; Strapi seo.schema is used only for other types or as fallback.
@@ -164,11 +166,12 @@ const SingleBlogPage = async props => {
             <Image className="w-full h-auto " quality={100} src={getImageUrl(postData.data[0].featureImage.url)} height={1400} width={1400} alt={postData.data[0].title} />
           </div>
           <h1 className="   text-2xl md:text-3xl text-darkBlue  " >{postData.data[0].title}</h1>
-          <div className="text-gray-800 font-light text-base mt-5   pr-5 md:pr-2 rich-text" >
-
-            <BodyDataParse content={postData.data[0].description} />
-
-          </div>
+          {/* description, then description2 (CKEditor); left out when both are empty */}
+          <DescriptionContent
+            blocks={postData.data[0].description}
+            html={postData.data[0].description2}
+            className="text-gray-800 font-light text-base mt-5   pr-5 md:pr-2 rich-text"
+          />
 
 
 

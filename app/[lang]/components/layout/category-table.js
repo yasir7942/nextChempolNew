@@ -24,7 +24,7 @@ const HEADINGS = {
   ],
   // Heavy duty / HDDEO additive packages (same slug in en, ar and es)
   "heavy-duty-hddeo": [
-    ["performanceLevelsProductPage", "Performance levels (from the product page)"],
+    ["performanceLevels", "Performance levels"],
     ["enginesAndUse", "Engines and use"],
     ["dosage", "Dosage, wt%"],
     ["viscosityGrades", "Viscosity grades"],

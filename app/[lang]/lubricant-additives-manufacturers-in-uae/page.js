@@ -3,7 +3,9 @@ import PaddingContainer from "../components/layout/padding-container";
 import TopBanner from "../components/layout/top-banner";
 
 import BodyDataParse from "../components/elements/data-parse-content";
+import DescriptionContent from "../components/elements/description-content";
 import { getImageUrl } from "@/libs/helper";
+import { hasBlocksContent } from "@/libs/rich-content";
 import { cache } from 'react';
 import { generateMetadata as generatePageMetadata } from "@/libs/metadata";
 import SEOSchema from "../components/elements/seo-schema";
@@ -34,7 +36,7 @@ export async function generateMetadata(props) {
 
 
 
-    const pageData = await cachedGetLubricantAddtives(locale);
+    const pageData = (await cachedGetLubricantAddtives(locale)) || {};
     const dictionary = await getDictionary(locale);
 
     const metadataParams = {
@@ -63,18 +65,40 @@ const Company = async ({ params }) => {
 
 
 
-    const pageData = await cachedGetLubricantAddtives(lang);
+    const pageData = (await cachedGetLubricantAddtives(lang)) || {};
 
     // console.log("-----------------------lubricant   page--------------------------------------------------");
     // console.dir(pageData, { depth: null });
     // console.log("---------------------------End-----lubricant ------------------end-----------------------");
+
+    // Any Strapi field below can be missing or empty; each section only renders what it has.
+    const text1 = pageData.text1 || {};
+    const text2 = pageData.text2 || {};
+
+    // textimage1: title, description (blocks) and image are each optional
+    const textImage = pageData.textimage1 || {};
+    const textImageHasDescription = hasBlocksContent(textImage.description);
+    const textImageUrl = textImage.image?.url ? getImageUrl(textImage.image.url) : null;
+    const textImageHasBody = textImageHasDescription || Boolean(textImageUrl);
+    const showTextImage = Boolean(textImage.title) || textImageHasBody;
+
+    // whyUs: skip entries with neither a title nor a description
+    const whyUs = (Array.isArray(pageData.whyUs) ? pageData.whyUs : [])
+        .filter((why) => why && (why.title || hasBlocksContent(why.description)));
+    const showWhyUs = Boolean(pageData.whyText1 || pageData.whyText2) || whyUs.length > 0;
+
+    // faq: only complete question/answer pairs, for both the accordion and the FAQPage schema
+    const faqs = (Array.isArray(pageData.faq) ? pageData.faq : [])
+        .filter((faq) => faq?.question && faq?.answer);
+    const showFaqs = Boolean(pageData.faqText2) || faqs.length > 0;
 
 
 
     return (
         <div>
             <SpeakableSchema pageTitle={pageData.title} locale={lang} pageUrl={pageData.seo?.canonicalLinks ?? "/lubricant-additives-manufacturers-in-uae"} />
-            <SEOSchema schemaList={pageData.seo?.schema} nodes={[buildFaqPage(pageData.faq)]} />
+            {/* FAQPage is always built from the page's FAQs; a Strapi FAQ schema is only used when the page has none */}
+            <SEOSchema schemaList={pageData.seo?.schema} nodes={[buildFaqPage(faqs)]} />
 
 
             <TopBanner banner="/images/product-banner.jpg" title={pageData.topBanner1} title2={pageData.topBanner2} dictionary={dictionary} />
@@ -99,10 +123,9 @@ const Company = async ({ params }) => {
 
                 <div>
 
-                    <h2 className="w-full text-textBlue mt-10 text-xl font-semibold headline ">{pageData.text1?.title}</h2>
-                    <div className="text-black font-light py-0 summary text-lg  rich-text ">
-                        <BodyDataParse content={pageData.text1?.description} />
-                    </div>
+                    {text1.title && <h2 className="w-full text-textBlue mt-10 text-xl font-semibold headline ">{text1.title}</h2>}
+                    {/* description, then description2 (CKEditor); left out when both are empty */}
+                    <DescriptionContent blocks={text1.description} html={text1.description2} className="text-black font-light py-0 summary text-lg  rich-text " />
                 </div>
 
                 <div className="flex flex-col-reverse   md:mt-10   md:flex-row  items-center w-full justify-center  ">
@@ -115,7 +138,7 @@ const Company = async ({ params }) => {
                             <div className="text-white pl-4 text-left flex flex-col items-left justify-start rtl:text-right ">
                                 <div className="font-light">{pageData.blockText1}</div>
                                 <div className="font-semibold rtl:text-right">
-                                    <a href="tel:+447548378089" dir="ltr" className="text-white hover:underline">+447548378089</a>
+                                    <a href="tel:+97165264688" dir="ltr" className="text-white hover:underline">+97165264688</a>
                                 </div>
                             </div>
                         </div>
@@ -150,10 +173,8 @@ const Company = async ({ params }) => {
 
                     </div>
                     <div className="w-full md:w-[60%]">
-                        <h2 className="w-full text-textBlue mt-10 text-xl font-semibold    ">{pageData.text2?.title}</h2>
-                        <div className="text-black font-light py-0 summary text-lg  rich-text">
-                            <BodyDataParse content={pageData.text2?.description} />
-                        </div>
+                        {text2.title && <h2 className="w-full text-textBlue mt-10 text-xl font-semibold    ">{text2.title}</h2>}
+                        <DescriptionContent blocks={text2.description} html={text2.description2} className="text-black font-light py-0 summary text-lg  rich-text" />
                     </div>
                 </div>
             </PaddingContainer>
@@ -166,55 +187,71 @@ const Company = async ({ params }) => {
             {/* Benifit of Lubricant Additivies */}
 
 
-            <div className="w-full mt-10     ">
+            {showTextImage && (
+                <div className="w-full mt-10     ">
 
-                <PaddingContainer >
-                    <h3 className="w-full text-textBlue text-left rtl:text-right md:text-center text-xl font-semibold  "  >{pageData.textimage1.title}</h3>
+                    <PaddingContainer >
+                        {textImage.title && <h3 className="w-full text-textBlue text-left rtl:text-right md:text-center text-xl font-semibold  "  >{textImage.title}</h3>}
 
-                    <div className="w-full h-auto flex mt-8 flex-col md:flex-row justify-evenly items-center  ">
-                        <div className="text-black w-full md:w-3/6 font-light py-0 summary text-lg rich-text pr-5 md:pr-0 text-left rtl:text-right    ">
-                            <BodyDataParse content={pageData.textimage1?.description} />
-                        </div>
-                        <div className="w-3/3 md:w-1/4 mt-3 md:mt-0">
-                            <Image
-                                className="rounded-xl"
-                                src={getImageUrl(pageData.textimage1?.image.url)}
-                                width={740}
-                                height={544}
-                                alt={pageData.textimage1?.title}
-                            />
-                        </div>
-                    </div>
+                        {textImageHasBody && (
+                            <div className="w-full h-auto flex mt-8 flex-col md:flex-row justify-evenly items-center  ">
+                                {textImageHasDescription && (
+                                    <div className="text-black w-full md:w-3/6 font-light py-0 summary text-lg rich-text pr-5 md:pr-0 text-left rtl:text-right    ">
+                                        <BodyDataParse content={textImage.description} />
+                                    </div>
+                                )}
+                                {textImageUrl && (
+                                    <div className="w-3/3 md:w-1/4 mt-3 md:mt-0">
+                                        <Image
+                                            className="rounded-xl"
+                                            src={textImageUrl}
+                                            width={740}
+                                            height={544}
+                                            alt={textImage.image?.alternativeText || textImage.title || ""}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
-                </PaddingContainer>
-            </div >
+                    </PaddingContainer>
+                </div >
+            )}
 
             {/** Why Choose Our Additives? */}
-            <div className="w-full mt-10 text-center h-auto">
+            {showWhyUs && (
+                <div className="w-full mt-10 text-center h-auto">
+                    <PaddingContainer>
+                        {pageData.whyText1 && <h4 className="w-full text-textBlue text-left rtl:text-right md:text-center text-xl font-semibold"  >{pageData.whyText1}</h4>}
+                        {pageData.whyText2 && <p className="text-gray-800 text-left md:text-center font-light rtl:text-right py-0 summary text-base md:text-lg ">{pageData.whyText2}</p>}
+                        {whyUs.map((why, idx) => {
+                            const IconComponent = (why.icon && (Icons[why.icon] || Icons2[why.icon])) || MdVerifiedUser;
+                            return (
+                                <div key={why.id ?? idx} className="w-full h-auto mt-5">
+                                    {why.title && (
+                                        <div className="flex flex-row justify-start items-center">
+                                            <IconComponent className="text-textBlue text-6xl pr-2 rtl:pl-2 rtl:pr-0" />
+                                            <h5 className="w-full text-black text-left rtl:text-right text-xl font-medium"  >{why.title}</h5>
+                                        </div>
+                                    )}
+                                    {hasBlocksContent(why.description) && (
+                                        <div className="text-gray-800 text-left   font-light py-0 summary text-base md:text-base rich-text rtl:text-right ">
+                                            <BodyDataParse content={why.description} />
+                                        </div>
+                                    )}
+
+                                </div>)
+                        })}
+                    </PaddingContainer>
+                </div>
+            )}
+
+            {showFaqs && (
                 <PaddingContainer>
-                    <h4 className="w-full text-textBlue text-left rtl:text-right md:text-center text-xl font-semibold"  >{pageData.whyText1}</h4>
-                    <p className="text-gray-800 text-left md:text-center font-light rtl:text-right py-0 summary text-base md:text-lg ">{pageData.whyText2}</p>
-                    {pageData.whyUs.map((why) => {
-                        const IconComponent = (Icons[why.icon] || Icons2[why.icon]) || MdVerifiedUser;
-                        return (
-                            <div key={why.id} className="w-full h-auto mt-5">
-                                <div className="flex flex-row justify-start items-center">
-                                    <IconComponent className="text-textBlue text-6xl pr-2 rtl:pl-2 rtl:pr-0" />
-                                    <h5 className="w-full text-black text-left rtl:text-right text-xl font-medium"  >{why.title}</h5>
-                                </div>
-                                <div className="text-gray-800 text-left   font-light py-0 summary text-base md:text-base rich-text rtl:text-right ">
-                                    <BodyDataParse content={why.description} />
-                                </div>
+                    <FAQs dictionary={{ navigation: dictionary?.navigation }} faqList={faqs} heading={pageData.faqText1} text={pageData.faqText2} />
 
-                            </div>)
-                    })}
                 </PaddingContainer>
-            </div>
-
-            <PaddingContainer>
-                <FAQs dictionary={{ navigation: dictionary.navigation }} faqList={pageData.faq} heading={pageData.faqText1} text={pageData.faqText2} />
-
-            </PaddingContainer>
+            )}
 
 
 

@@ -11,7 +11,8 @@ import { generateMetadata as generatePageMetadata } from "@/libs/metadata";
 import { getFirstDescriptionText, getImageUrl } from "@/libs/helper";
 import { Suspense } from "react";
 import SEOSchema from "../../components/elements/seo-schema";
-import BodyDataParse from "../../components/elements/data-parse-content";
+import DescriptionContent from "../../components/elements/description-content";
+import { htmlToText } from "@/libs/rich-content";
 import { buildBreadcrumbList, buildCollectionPage, buildFaqPage, pageUrl } from "@/libs/schema/entity";
 
 import FAQs from "../../components/layout/Faqs";
@@ -83,7 +84,8 @@ export async function generateMetadata(props) {
   const metadataParams = {
     pageTitle: categoryData.data[0].title,
     pageSlug: categoryData.data[0].slug,
-    pageDescription: getFirstDescriptionText(categoryData.data[0].description),
+    // description2 (CKEditor) only when description has no text
+    pageDescription: getFirstDescriptionText(categoryData.data[0].description) || htmlToText(categoryData.data[0].description2).slice(0, 160),
     seoTitle: categoryData.data[0].seo?.seoTitle,
     seoDescription: categoryData.data[0].seo?.seoDesctiption,
     rebotStatus: categoryData.data[0].seo?.preventIndexing,
@@ -152,7 +154,7 @@ const ProductCategory = async props => {
       lang,
       slug: pcategory.slug,
       name: pcategory.title,
-      description: pcategory.seo?.seoDesctiption || getFirstDescriptionText(pcategory.description),
+      description: pcategory.seo?.seoDesctiption || getFirstDescriptionText(pcategory.description) || htmlToText(pcategory.description2).slice(0, 160),
       image: pcategory.image?.url ? getImageUrl(pcategory.image.url) : "",
       products: productData.data,
       startPosition: (currentPage - 1) * pageSize + 1,
@@ -196,9 +198,8 @@ const ProductCategory = async props => {
       <div className="w-full h-0 md:h-10 "></div>
       <PaddingContainer>
 
-        <div className="text-black font-normal text-sm  pb-10 rich-text">
-          <BodyDataParse content={content} />
-        </div>
+        {/* description, then description2 (CKEditor); left out when both are empty */}
+        <DescriptionContent blocks={content} html={pcategory.description2} className="text-black font-normal text-sm  pb-10 rich-text" />
 
         <CategoryTable rows={pcategory.CategoryTabel} locale={lang} dictionary={dictionary} categorySlug={params.pcategory} />
         <div className="w-full h-auto flex flex-col md:flex-row     ">

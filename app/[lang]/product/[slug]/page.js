@@ -1,4 +1,6 @@
 import BodyDataParse from "../../components/elements/data-parse-content";
+import RichHtmlContent from "../../components/elements/rich-html-content";
+import { hasBlocksContent, htmlToText, prepareRichHtml } from "@/libs/rich-content";
 import GroupProducts from "../../components/layout/group-products";
 import PaddingContainer from "../../components/layout/padding-container";
 import { getAllProductsSlug, getPublishedTranslations, getSingleProduct } from "../../data/loader";
@@ -76,7 +78,8 @@ export async function generateMetadata(props) {
   const metadataParams = {
     pageTitle: productData.data[0]?.title,
     pageSlug: productData.data[0]?.slug,
-    pageDescription: getFirstDescriptionText(productData.data[0].description),
+    // description2 (CKEditor) only when description has no text
+    pageDescription: getFirstDescriptionText(productData.data[0].description) || htmlToText(productData.data[0].description2).slice(0, 160),
     seoTitle: productData.data[0].seo?.seoTitle,
     seoDescription: productData.data[0].seo?.seoDesctiption,
     rebotStatus: productData.data[0].seo?.preventIndexing,
@@ -130,7 +133,7 @@ const SingleProductPage = async (props) => {
 
   const content = productData.data[0].description;
   const productGroup = productData.data[0].related_products;
-  const firstDescriptionText = getFirstDescriptionText(productData.data[0].description);
+  const firstDescriptionText = getFirstDescriptionText(productData.data[0].description) || htmlToText(productData.data[0].description2).slice(0, 160);
   const seoDescription = productData.data[0].seo?.seoDesctiption ? productData.data[0].seo?.seoDesctiption : firstDescriptionText;
   const category = productData.data[0].product_categories[0]?.title ? productData.data[0].product_categories[0]?.title : dictionary.navigation.productCategory;
   const categorySlug = productData.data[0].product_categories[0].slug ? productData.data[0].product_categories[0].slug : "#";
@@ -147,7 +150,11 @@ const SingleProductPage = async (props) => {
 
   const product = productData.data[0];
   const hasShortDescription = Array.isArray(product.shortDescription) && product.shortDescription.length > 0;
-  const hasContent = Array.isArray(content) && content.length > 0;
+  // description (Strapi blocks) and description2 (CKEditor HTML): either one, both or none.
+  // Empty ones are left out completely, so no blank space remains.
+  const hasContent = hasBlocksContent(content);
+  const content2 = prepareRichHtml(product.description2);
+  const hasOverview = hasContent || Boolean(content2);
   const applications = String(product.application ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const packing = String(product.tdsPacking ?? "").trim();
   const documents = [
@@ -246,10 +253,11 @@ const SingleProductPage = async (props) => {
         {/* Main content + sidebar. Mobile order: documents, main content, support card */}
         <div className="grid grid-cols-1 lg:grid-cols-[62fr_38fr] lg:grid-rows-[auto_1fr] gap-8 lg:gap-x-10 mt-12 items-start">
           <div className="order-2 lg:order-none lg:row-span-2 flex flex-col gap-10 min-w-0">
-            {hasContent && (
+            {hasOverview && (
               <section className="font-light text-[#172B4D] text-base leading-relaxed rich-text">
                 <h2 className="text-2xl font-semibold pb-3 text-[#082653]">{dictionary.productPage.overview}</h2>
-                <BodyDataParse content={content} />
+                {hasContent && <BodyDataParse content={content} />}
+                {content2 && <RichHtmlContent html={product.description2} className={hasContent ? "mt-4" : ""} />}
               </section>
             )}
 

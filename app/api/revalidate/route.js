@@ -5,7 +5,7 @@ import path from "path";
 import { NextResponse, after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { flattenAttributes } from "@/libs/data-utils";
-import { syncRedirects } from "@/libs/redirects/sync";
+import { checkOrigin, syncRedirects } from "@/libs/redirects/sync";
 import { revalidateBoth, revalidateLocales, revalidateProductSearch, revalidateSite, revalidateVideoPages } from "@/libs/revalidate-pages";
 import { revalidateSitemaps, revalidateWholeSite } from "@/libs/revalidate-site";
 import { getPublishedTranslations } from "@/app/[lang]/data/loader";
@@ -16,6 +16,14 @@ const VALID_TOKEN = process.env.ADMIN_TOKEN;
 const logFilePath = join(process.cwd(), "strapi-webhooks.log");
 
 const locales = ["en", "ar", "es"];
+
+// Strapi can send the webhook a moment before the change can be read from its API: "Save" sends
+// entry.update for the draft before "Publish", and the publish webhook can arrive before Strapi has
+// finished writing. A page rebuilt in that moment keeps the old data for an hour, so the same pages
+// are refreshed again after these delays (in the background, after the webhook has been answered).
+const RECHECK_DELAYS_MS = [5000, 20000];
+const RECHECK_HEADER = "x-revalidate-recheck";
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const REDIRECT_MODELS = ["redirection-url", "redirection-urls", "redirects"];
 // Content whose pages can be redirect destinations
@@ -110,7 +118,7 @@ async function getProductCategoryBySlug(locale, slug) {
               cache: "no-store", // Ensure fresh data
           });  */
 
-        const url = `${STRAPI_API_URL}/api/products` +
+        const url = `${STRAPI_API_URL.replace(/\/+$/, "")}/api/products` +
             `?filters[slug][$eq]=${encodeURIComponent(slug)}` +
             `&locale=${encodeURIComponent(locale)}` +
             `&populate[product_categories][fields][0]=slug`;
@@ -128,12 +136,11 @@ async function getProductCategoryBySlug(locale, slug) {
         const { data } = await res.json();
         if (!data?.length) throw new Error("Product not found");
 
-        // If you use flattenAttributes:
         const prod = flattenAttributes(data)[0];
 
-        // prod.product_categories.data[0] -> { attributes.slug } when not flattened
-        // With flattenAttributes, you likely have slug on the object already:
-        return prod.product_categories.data?.[0]?.slug ?? null;
+        // Strapi 5 returns the relation as an array, Strapi 4 as { data: [] }
+        const categories = Array.isArray(prod.product_categories) ? prod.product_categories : prod.product_categories?.data || [];
+        return categories[0]?.slug ?? null;
     } catch (e) {
         console.error(e);
         return null;
@@ -304,6 +311,29 @@ export async function POST(req) {
 
 
         await revalidate(req, model, slug, documentId);
+
+        // A delayed repeat (see below): only the refresh, nothing scheduled again
+        if (req.headers.get(RECHECK_HEADER) === "1") {
+            return NextResponse.json({ success: true, recheck: true, model, slug }, { headers: corsHeaders });
+        }
+
+        // Once more after Strapi has surely saved the change (see RECHECK_DELAYS_MS). Sent as a new request
+        // to this server, because revalidatePath has no effect inside after().
+        after(async () => {
+            for (const ms of RECHECK_DELAYS_MS) {
+                await sleep(ms);
+                try {
+                    await fetch(`${checkOrigin()}/api/revalidate/`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${VALID_TOKEN}`, [RECHECK_HEADER]: "1" },
+                        body: JSON.stringify(body),
+                        cache: "no-store",
+                    });
+                } catch (error) {
+                    console.error("Revalidate recheck failed:", error?.message || error);
+                }
+            }
+        });
 
         // A page was added or removed: redirects pointing to it may become valid or broken
         if (slug && DESTINATION_MODELS.includes(model)) {
