@@ -43,12 +43,59 @@ const CategoryTable = ({ rows = [], locale = "en", dictionary = {}, categorySlug
   }));
 
   const head = "border border-textLightBlue bg-textLightBlue px-3 py-3 text-start font-semibold text-white align-top";
+
+  /*
+    Phones (below md): every row is a card on a 6-column grid. The product name is the card's header
+    (tap target to the product page); a column with long values (Performance levels, Main use) takes the
+    full width; columns with short values (SAPS, Dosage) sit side by side: 2 or 3 per line, the odd one out
+    takes the full width, so a card never has an empty gap. Decided per column over the whole table, so
+    every card has the same shape. Wide screens keep the normal table.
+    One table for both, so search engines and screen readers read the same content.
+  */
   const cell =
-    "block md:table-cell md:border border-gray-300 px-3 py-2 md:py-3 text-start font-light text-gray-800 md:align-top before:content-[attr(data-label)] before:block before:text-xs before:font-semibold before:text-textBlue md:before:hidden";
+    "bg-white px-3 py-2.5 text-start md:table-cell md:bg-transparent md:border md:border-gray-300 md:py-3 md:align-top " +
+    "before:content-[attr(data-label)] before:block before:mb-0.5 before:text-[11px] before:font-semibold before:uppercase before:tracking-wide before:text-gray-500 md:before:hidden";
+  const SPAN = { 2: "col-span-2", 3: "col-span-3", 6: "col-span-6" };
+
+  /*
+    Column key -> grid span on phones, from the longest value of each column (in this language):
+      up to 14 characters ("Full", "8.5", "Not stated"): fits 3 across
+      up to 32 characters ("0W-20, 0W-30, 5W-30, 5W-40"): fits 2 across
+      longer (performance levels, main use): full width
+    Neighbouring short columns share a line; an odd one left over takes the full width.
+  */
+  const spans = (() => {
+    const result = {};
+    let run = []; // consecutive short columns: { key, tiny }
+    const closeRun = () => {
+      const allTiny = run.every((item) => item.tiny);
+      run.forEach((item, index) => {
+        if (run.length === 3 && allTiny) result[item.key] = 2;
+        else if (run.length % 2 && index === run.length - 1) result[item.key] = 6;
+        else result[item.key] = 3;
+      });
+      run = [];
+    };
+    for (const col of columns) {
+      const longest = Math.max(...list.map((row) => String(row[col.key] ?? "").trim().length));
+      if (longest > 32) {
+        closeRun();
+        result[col.key] = 6;
+      } else {
+        run.push({ key: col.key, tiny: longest <= 14 });
+      }
+    }
+    closeRun();
+    return result;
+  })();
+
+  // "Not stated" (en / es / ar) and empty values are shown muted, so the real figures stand out
+  const isMissing = (value) =>
+    !String(value ?? "").trim() || /^(not stated|n\/a|-|—|no se indica|غير مذكور|غير محدد)$/i.test(String(value).trim());
 
   return (
     <div className="w-full my-10">
-      <table className="block md:table w-full border-collapse md:border border-gray-300 text-sm bg-white">
+      <table className="block md:table w-full border-collapse md:border border-gray-300 text-sm bg-white md:bg-white">
         <thead className="hidden md:table-header-group">
           <tr>
             <th scope="col" className={head}>{labels.product ?? "Product"}</th>
@@ -57,19 +104,35 @@ const CategoryTable = ({ rows = [], locale = "en", dictionary = {}, categorySlug
             ))}
           </tr>
         </thead>
-        <tbody className="block md:table-row-group">
-          {list.map((row, idx) => (
-            <tr key={row.id ?? idx} className="block md:table-row mb-4 md:mb-0 border md:border-0 border-gray-300 rounded-sm shadow-sm md:shadow-none">
-              <td className={`${cell} uppercase bg-gray-50 md:bg-transparent`} data-label={labels.product ?? "Product"}>
-                <Link href={`/${locale}/product/${row.product.slug}/`} className="text-textLightBlue underline hover:text-textBlue">
-                  {row.product.title}
-                </Link>
-              </td>
-              {columns.map((col) => (
-                <td key={col.key} className={cell} data-label={col.label}>{row[col.key]}</td>
-              ))}
-            </tr>
-          ))}
+        <tbody className="block space-y-4 md:space-y-0 md:table-row-group">
+          {list.map((row, idx) => {
+            return (
+              <tr
+                key={row.id ?? idx}
+                className="grid grid-cols-6 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 shadow-sm md:table-row md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none"
+              >
+                <td className="col-span-6 bg-[#F1F6FA] px-3 py-3 text-start md:table-cell md:bg-transparent md:border md:border-gray-300 md:align-top">
+                  <Link
+                    href={`/${locale}/product/${row.product.slug}/`}
+                    className="group flex items-start justify-between gap-3 font-semibold uppercase text-textLightBlue md:inline md:font-light md:underline hover:text-textBlue"
+                  >
+                    <span>{row.product.title}</span>
+                    {/* mobile only: shows the card opens the product */}
+                    <span aria-hidden="true" className="mt-0.5 shrink-0 text-lg leading-none transition-transform group-hover:translate-x-0.5 rtl:rotate-180 md:hidden">&rsaquo;</span>
+                  </Link>
+                </td>
+                {columns.map((col) => {
+                  const value = row[col.key];
+                  const missing = isMissing(value);
+                  return (
+                    <td key={col.key} data-label={col.label} className={`${cell} ${SPAN[spans[col.key]]} ${missing ? "text-gray-400 font-light" : "text-gray-900 md:text-gray-800 md:font-light"}`}>
+                      {String(value ?? "").trim() || "—"}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
 

@@ -172,7 +172,8 @@ const RedirectLinkReport = () => {
                     setReport(null);
                     return;
                 }
-                if (!res.ok || !json?.success) throw new Error(json?.message || `Could not load the redirect report (HTTP ${res.status}).`);
+                // Show the server's own reason (some routes send it as `error`, not `message`)
+                if (!res.ok || !json?.success) throw new Error(json?.message || json?.error || `Could not load the redirect report (HTTP ${res.status}).`);
 
                 setPending(false);
                 setReport(json);
