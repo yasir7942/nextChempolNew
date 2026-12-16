@@ -128,3 +128,4 @@ export function adminError(error) {
     if (!error?.status) console.error("Admin API error:", error);
     return adminJson({ success: false, message: error?.status ? error.message : "Something went wrong. Check the server log." }, error?.status || 500);
 }
+

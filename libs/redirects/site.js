@@ -50,3 +50,4 @@ export function siteConfig() {
         error,
     };
 }
+

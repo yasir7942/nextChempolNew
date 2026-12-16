@@ -115,3 +115,4 @@ const RedirectEditor = ({ row, onClose, onSaved }) => {
 };
 
 export default RedirectEditor;
+

@@ -32,3 +32,4 @@ export async function GET() {
     const { checks, ...publicReport } = report;
     return NextResponse.json({ success: true, ...publicReport, liveRedirects }, { headers });
 }
+

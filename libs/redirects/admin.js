@@ -100,3 +100,4 @@ export async function deleteRedirect(id) {
     await strapi(`redirection-urls/${encodeURIComponent(documentId)}`, { method: "DELETE" });
     return { warning: await rebuild() };
 }
+
