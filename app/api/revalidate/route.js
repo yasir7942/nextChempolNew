@@ -9,9 +9,9 @@ import { checkOrigin, syncRedirects } from "@/libs/redirects/sync";
 import { revalidateBoth, revalidateLocales, revalidateProductSearch, revalidateSite, revalidateVideoPages } from "@/libs/revalidate-pages";
 import { revalidateSitemaps, revalidateWholeSite } from "@/libs/revalidate-site";
 import { getPublishedTranslations } from "@/app/[lang]/data/loader";
+import { checkWebhook, webhookSecret } from "@/libs/webhook-auth";
 
 const STRAPI_API_URL = process.env.NEXT_PUBLIC_ADMIN_BASE_URL + ""; // direct strapi api call
-const VALID_TOKEN = process.env.ADMIN_TOKEN;
 
 const logFilePath = join(process.cwd(), "strapi-webhooks.log");
 
@@ -46,44 +46,20 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 
-function getTokenFromReq(req) {
-    const url = new URL(req.url);
+// Every request (Strapi webhook or a manual run) must carry "Authorization: Bearer <REVALIDATE_SECRET>";
+// ?token= in the link is not accepted. Details in libs/webhook-auth.js. A refused request is logged
+// (never the secret), because a refused Strapi webhook means content changes never reach the site.
+async function authorize(req, kind) {
+    const check = checkWebhook(req);
+    if (check.ok) return null;
 
-    const queryToken = url.searchParams.get("token") || "";
-    const authHeader = req.headers.get("authorization") || "";
-
-    const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
-        ? authHeader.slice(7).trim()
-        : "";
-
-    return queryToken || bearerToken;
-}
-
-// ?token=... or "Authorization: Bearer ..." must equal ADMIN_TOKEN
-function verifyToken(req) {
-    const token = getTokenFromReq(req);
-
-    if (!VALID_TOKEN) {
-        return {
-            ok: false,
-            response: NextResponse.json(
-                { success: false, error: "ADMIN_TOKEN is missing in Next.js .env" },
-                { status: 401, headers: corsHeaders }
-            ),
-        };
+    // the 429 of a blocked IP is not logged each time (a spammer would fill the log)
+    if (check.status !== 429 || check.reason.startsWith("more than")) {
+        const line = `[${new Date().toISOString()}] Revalidate REFUSED (${check.status}, ${check.reason}) - ${kind} ignored\n`;
+        console.warn(line.trim());
+        await logRequest(line);
     }
-
-    if (!token || token !== VALID_TOKEN) {
-        return {
-            ok: false,
-            response: NextResponse.json(
-                { success: false, error: "Unauthorized: Invalid token" },
-                { status: 401, headers: corsHeaders }
-            ),
-        };
-    }
-
-    return { ok: true };
+    return NextResponse.json({ success: false, error: check.error }, { status: check.status, headers: corsHeaders });
 }
 
 // Any add / update / delete of a redirect: rebuild the live redirects after responding
@@ -153,7 +129,7 @@ async function revalidate(req, model, slug, documentId = "") {
 
     try {
 
-        // The token is checked by GET/POST (verifyToken) before this runs
+        // The secret is checked by GET/POST (authorize, libs/webhook-auth.js) before this runs
 
         // Enable CORS
         const headers = {
@@ -183,6 +159,9 @@ async function revalidate(req, model, slug, documentId = "") {
         else if (model == 'product') {
             revalidateProductSearch(); // search bar and search page
             revalidateSitemaps(); // a product added or removed changes the sitemaps
+            // other product pages show this product (name and image) under "Related Products":
+            // mark every product page outdated; each one is rebuilt on its next visit
+            revalidatePath("/[lang]/product/[slug]", "page");
             // every language version lists the others as hreflang links, so all of them are refreshed,
             // also a translation with its own slug
             const translations = documentId ? await getPublishedTranslations("products", documentId) : null;
@@ -232,11 +211,8 @@ async function revalidate(req, model, slug, documentId = "") {
 }
 
 // ✅ Handle CORS
-const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-};
+// Called server to server only (Strapi, curl): no CORS headers, so no browser page can call it
+const corsHeaders = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
 
 // ✅ Handle OPTIONS request (Prevents 405 Error)
 export async function OPTIONS() {
@@ -244,13 +220,16 @@ export async function OPTIONS() {
 }
 
 // ✅ Handle GET request
+// Manual run, for an admin with server access (opening the link in a browser is refused: no header):
+//   curl -H "Authorization: Bearer $REVALIDATE_SECRET" "https://chempol.co.uk/api/revalidate/?model=all"
+//   ... ?model=redirection-url[&force=1]   rebuild the live redirects
+// The admin panel's "Revalidate from Strapi" button does not use this route (app/api/admin/cache).
 export async function GET(req) {
-    const auth = verifyToken(req);
-    if (!auth.ok) return auth.response;
+    const denied = await authorize(req, "manual request");
+    if (denied) return denied;
 
     try {
         const { searchParams } = new URL(req.url);
-        const token = searchParams.get("token") || "No token provided";
         const model = searchParams.get("model") || "all";
 
         // ?model=redirection-url[&force=1]: rebuild the live redirects (force re-checks every destination)
@@ -268,7 +247,7 @@ export async function GET(req) {
         await logRequest(logMessage);
 
 
-        return new Response(JSON.stringify({ message: "GET request received", token }), {
+        return new Response(JSON.stringify({ message: "GET request received" }), {
             status: 200,
             headers: { "Content-Type": "application/json", ...corsHeaders },
         });
@@ -283,8 +262,8 @@ export async function GET(req) {
 
 // ✅ Handle POST request
 export async function POST(req) {
-    const auth = verifyToken(req);
-    if (!auth.ok) return auth.response;
+    const denied = await authorize(req, "webhook");
+    if (denied) return denied;
 
     try {
 
@@ -325,7 +304,7 @@ export async function POST(req) {
                 try {
                     await fetch(`${checkOrigin()}/api/revalidate/`, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${VALID_TOKEN}`, [RECHECK_HEADER]: "1" },
+                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${webhookSecret()}`, [RECHECK_HEADER]: "1" },
                         body: JSON.stringify(body),
                         cache: "no-store",
                     });
@@ -346,7 +325,7 @@ export async function POST(req) {
 
 
 
-        return new Response(JSON.stringify({ message: "POST request received", data: body }), {
+        return new Response(JSON.stringify({ message: "POST request received", model, slug }), {
             status: 200,
             headers: { "Content-Type": "application/json", ...corsHeaders },
         });

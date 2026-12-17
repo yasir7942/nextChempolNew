@@ -475,3 +475,6 @@
 [2026-11-02T09:49:24.245Z] Revalidate Auto -  Revalidate: product : chempol-5746-rust-inhibitor 
 [2026-12-01T05:43:43.345Z] Revalidate Manual - redirects sync (redirection-url)  
 [2026-12-16T06:20:33.092Z] Redirection Manual - Redirection make  
+[2026-12-17T05:19:53.975Z] Revalidate REFUSED (401, wrong token) - webhook from Strapi ignored
+[2026-12-17T06:28:10.159Z] Revalidate REFUSED (503, REVALIDATE_SECRET missing or shorter than 32 characters in .env) - manual request ignored
+[2026-12-17T06:28:10.664Z] Revalidate REFUSED (503, REVALIDATE_SECRET missing or shorter than 32 characters in .env) - webhook ignored

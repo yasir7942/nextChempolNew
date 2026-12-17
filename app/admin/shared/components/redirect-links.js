@@ -275,7 +275,7 @@ const RedirectLinkReport = () => {
             </div>
             <p className="mt-2 text-sm">
                 The live redirects are built from Strapi when a redirect is saved (webhook), shortly after the server starts, and every hour.
-                To run it now, open <code className="rounded bg-white px-1">/api/revalidate/?model=redirection-url&amp;token=…</code> with the admin token.
+                To run it now from the server, call <code className="rounded bg-white px-1">/api/revalidate/?model=redirection-url</code> with the header <code className="rounded bg-white px-1">Authorization: Bearer &lt;REVALIDATE_SECRET&gt;</code>.
             </p>
             <button
                 type="button"
