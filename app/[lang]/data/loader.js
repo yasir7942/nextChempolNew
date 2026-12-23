@@ -426,6 +426,18 @@ export async function getLubricantAddtives(lang) {
   return lubricantAddtives
 }
 
+// Saudi Arabia landing page: same fields and layout as the UAE page (Strapi single type lubricant-additives-saudia)
+export async function getLubricantAddtivesSaudia(lang) {
+
+  const lubBlockQuery = qs.stringify({
+    locale: lang,
+    populate: ['text1', 'text2', 'textimage1', 'textimage1.image', 'whyUs', 'faq', 'seo', 'seo.schema'],
+
+  });
+
+  return await fetchData("lubricant-additives-saudia", lubBlockQuery);
+}
+
 
 export async function getFaqPage(lang) {
 

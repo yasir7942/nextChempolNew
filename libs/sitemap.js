@@ -22,6 +22,7 @@ const STATIC_ROUTES = [
   { path: "about-us/", changeFrequency: "weekly", priority: 0.5 },
   { path: "videos/", changeFrequency: "weekly", priority: 0.5 },
   { path: "lubricant-additives-manufacturers-in-uae/", changeFrequency: "weekly", priority: 0.9 },
+  { path: "lubricant-additives-supplier-in-saudi-arabia/", changeFrequency: "weekly", priority: 0.9 },
 ];
 
 // The videos are English: their <video:video> entries go in the English sitemap only

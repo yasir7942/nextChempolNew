@@ -70,7 +70,8 @@
   },
   "meta": {
     "faqDescription": "Respuestas a las preguntas frecuentes sobre los aditivos para lubricantes de Chempol: productos, formulación a medida, calidad, fichas técnicas, muestras y entregas.",
-    "uaeDescription": "Chempol fabrica aditivos para lubricantes en los EAU que mejoran aceites y grasas con la viscosidad, protección antidesgaste y resistencia a la oxidación necesarias."
+    "uaeDescription": "Chempol fabrica aditivos para lubricantes en los EAU que mejoran aceites y grasas con la viscosidad, protección antidesgaste y resistencia a la oxidación necesarias.",
+    "saudiDescription": "Chempol suministra aditivos para lubricantes en Arabia Saudita que mejoran aceites y grasas con la viscosidad, protección antidesgaste y resistencia a la oxidación necesarias."
   },
   "topbar": {
     "searchProducts": "Buscar productos",
@@ -150,6 +151,7 @@
   "footer": {
     "description": "Permanecemos fieles a los principios de nuestra empresa: brindar un servicio superior a nuestros clientes, creando oportunidades para nuestra gente.",
     "uaeAdditives": "Aditivos para lubricantes en los EAU",
+    "saudiAdditives": "Aditivos para lubricantes en Arabia Saudita",
     "privacyPolicy": "Política de Privacidad",
     "categories": "Categorías",
     "contactInfo": "Información de Contacto",

@@ -70,7 +70,8 @@
     },
     "meta": {
         "faqDescription": "Answers to common questions about Chempol lubricant and oil additives: products, custom formulation, quality, technical data sheets, samples and delivery.",
-        "uaeDescription": "Chempol manufactures lubricant additives in the UAE that improve oils and greases with the viscosity, wear protection and oxidation resistance your equipment needs."
+        "uaeDescription": "Chempol manufactures lubricant additives in the UAE that improve oils and greases with the viscosity, wear protection and oxidation resistance your equipment needs.",
+        "saudiDescription": "Chempol supplies lubricant additives in Saudi Arabia that improve oils and greases with the viscosity, wear protection and oxidation resistance your equipment needs."
     },
     "topbar": {
         "searchProducts": "Search Products",
@@ -153,6 +154,7 @@
     "footer": {
         "description": "We remain true to the principles of our company: providing superior service to our clients, creating opportunities for our people.",
         "uaeAdditives": "Lubricant Additives in the UAE",
+        "saudiAdditives": "Lubricant Additives in Saudi Arabia",
         "privacyPolicy": "Privacy Policy",
         "categories": "Categories",
         "contactInfo": "Contact Info",

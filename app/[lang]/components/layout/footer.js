@@ -56,6 +56,8 @@ const Footer = async ({ locale = "en" }) => {
 
             {/* UAE landing page, same page in every language */}
             <Link href={`/${locale}/lubricant-additives-manufacturers-in-uae/`} className=" text-gray-300 font-light transition duration-300 ease-in-out hover:underline  hover:text-textBlue"   >{dictionary.footer.uaeAdditives}</Link>
+            {/* Saudi Arabia landing page, same page in every language */}
+            <Link href={`/${locale}/lubricant-additives-supplier-in-saudi-arabia/`} className=" text-gray-300 font-light transition duration-300 ease-in-out hover:underline  hover:text-textBlue"   >{dictionary.footer.saudiAdditives}</Link>
             <Link href={`/${locale}/privacy-policy/`} className=" text-gray-300 font-light transition duration-300 ease-in-out hover:underline  hover:text-textBlue"   >{dictionary.footer.privacyPolicy}</Link>
 
 

@@ -40,6 +40,7 @@ const SINGLE_TYPE_PAGES = {
     "blog-page": "blog",
     "search-page": "search",
     "lubricant-additives-uae": "lubricant-additives-manufacturers-in-uae",
+    "lubricant-additives-saudia": "lubricant-additives-supplier-in-saudi-arabia",
 };
 
 export const runtime = "nodejs";

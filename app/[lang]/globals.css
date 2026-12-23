@@ -202,3 +202,34 @@
 .ck-content .image-style-block-align-left { margin-inline-start: 0; margin-inline-end: auto; }
 .ck-content .image-style-block-align-right { margin-inline-start: auto; margin-inline-end: 0; }
 .ck-content::after { content: ""; display: table; clear: both; }
+
+/* DescriptionContent with `inlineEnd` (e.g. the Get a Quote button on the UAE page): the item sits on
+   the same line as the end of the last paragraph. The last paragraph becomes inline; its block ::before
+   keeps the usual gap above it (inline elements ignore margin-top). When description2 (.ck-content) is
+   last, its box is dissolved so its last paragraph can share the line. Lists, tables and headings stay
+   as they are, and the item then starts on its own line. */
+.description-inline-end > p:nth-last-child(2),
+.description-inline-end > .ck-content:nth-last-child(2) > p:last-child {
+  display: inline;
+}
+.description-inline-end > p:nth-last-child(2)::before,
+.description-inline-end > .ck-content:nth-last-child(2) > p:last-child:not(:first-child)::before {
+  content: "";
+  display: block;
+  margin-top: 0.5rem;
+}
+.description-inline-end > .ck-content:nth-last-child(2) {
+  display: contents;
+}
+.description-inline-end > .ck-content:nth-last-child(2)::after {
+  content: none;
+}
+.description-inline-end > p + .ck-content:nth-last-child(2) > :first-child {
+  margin-top: 1rem;
+}
+.description-inline-end__item {
+  display: inline-block;
+  margin-inline-start: 0.75rem;
+  margin-top: 0.5rem;
+  vertical-align: middle;
+}

@@ -4,6 +4,7 @@ import TopBanner from "../components/layout/top-banner";
 
 import BodyDataParse from "../components/elements/data-parse-content";
 import DescriptionContent from "../components/elements/description-content";
+import HeaderQuoteButton from "../components/elements/header-quote-button";
 import { getImageUrl } from "@/libs/helper";
 import { hasBlocksContent } from "@/libs/rich-content";
 import { cache } from 'react';
@@ -124,8 +125,14 @@ const Company = async ({ params }) => {
                 <div>
 
                     {text1.title && <h2 className="w-full text-textBlue mt-10 text-xl font-semibold headline ">{text1.title}</h2>}
-                    {/* description, then description2 (CKEditor); left out when both are empty */}
-                    <DescriptionContent blocks={text1.description} html={text1.description2} className="text-black font-light py-0 summary text-lg  rich-text " />
+                    {/* description, then description2 (CKEditor); left out when both are empty.
+                        The header's Get a Quote button (same popup and tracking) follows on the last line. */}
+                    <DescriptionContent
+                        blocks={text1.description}
+                        html={text1.description2}
+                        className="text-black font-light py-0 summary text-lg  rich-text "
+                        inlineEnd={<HeaderQuoteButton locale={lang} label={dictionary.topbar.customerSupport.button.getQuote} />}
+                    />
                 </div>
 
                 <div className="flex flex-col-reverse   md:mt-10   md:flex-row  items-center w-full justify-center  ">
